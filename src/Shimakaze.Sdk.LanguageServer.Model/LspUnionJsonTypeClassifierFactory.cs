@@ -92,7 +92,9 @@ public sealed class LspJsonTypeClassifier(JsonElement element, JsonSerializerOpt
 /// <typeparam name="T">The case type the predicate applies to.</typeparam>
 public sealed class LspJsonTypeClassifier<T>(JsonElement element, JsonTypeInfo<T> typeInfo)
 {
+#pragma warning disable IDE0028
     private static readonly ConditionalWeakTable<JsonTypeInfo, Dictionary<string, string>> PropertyNameCache = new();
+#pragma warning restore IDE0028
 
     /// <summary>
     /// Gets the underlying JSON element.
