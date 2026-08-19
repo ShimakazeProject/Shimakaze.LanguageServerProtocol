@@ -1,6 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="System.IO.Pipelines" />
+    <PackageReference Include="System.Threading.Channels" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Shimakaze.BaseProtocol.Model\Shimakaze.BaseProtocol.Model.csproj" />
   </ItemGroup>
 
