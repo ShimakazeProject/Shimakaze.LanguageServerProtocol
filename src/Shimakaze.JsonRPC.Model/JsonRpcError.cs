@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Shimakaze.Sdk.JsonRPC.Model;
+namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
 /// When a rpc call encounters an error, the Response Object MUST contain the error member

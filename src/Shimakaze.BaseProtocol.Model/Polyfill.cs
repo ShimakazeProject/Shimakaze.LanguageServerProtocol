@@ -1,4 +1,4 @@
-namespace Shimakaze.Sdk.BaseProtocol.Model;
+namespace Shimakaze.BaseProtocol.Model;
 
 /// <summary>
 /// 字符串实用工具

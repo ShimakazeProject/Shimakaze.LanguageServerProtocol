@@ -120,7 +120,7 @@
           "System.Runtime.CompilerServices.Unsafe": "6.1.2"
         }
       },
-      "shimakaze.sdk.jsonrpc.model": {
+      "Shimakaze.jsonrpc.model": {
         "type": "Project",
         "dependencies": {
           "System.Collections.Immutable": "[10.0.10, )",
@@ -185,7 +185,7 @@
         "resolved": "11.0.0-preview.7.26381.103",
         "contentHash": "tZWiYUBg7VRgDDDc3Kk9yk+YO19ei8JAkBh/DSK53OJe3q5TS4F0FUi4RQ4bB4C05DJchJFjkXRcvQ99HfPy7w=="
       },
-      "shimakaze.sdk.jsonrpc.model": {
+      "Shimakaze.jsonrpc.model": {
         "type": "Project",
         "dependencies": {
           "System.Text.Json": "[11.0.0-preview.7.26381.103, )"
@@ -223,7 +223,7 @@
         "resolved": "11.0.0-preview.7.26381.103",
         "contentHash": "1NW1DPmjhqjS3SLYDuaGSye/j/cpEKYHtdZluzFqgPWc/FAVdf8ps8kIXE2KRw1SJwFlqp3HEP5M5VPBLLFcpg=="
       },
-      "shimakaze.sdk.jsonrpc.model": {
+      "Shimakaze.jsonrpc.model": {
         "type": "Project"
       }
     }

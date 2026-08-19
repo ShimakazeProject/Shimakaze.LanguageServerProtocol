@@ -1,6 +1,6 @@
 ﻿using System.Net.Mime;
 
-namespace Shimakaze.Sdk.BaseProtocol.Model;
+namespace Shimakaze.BaseProtocol.Model;
 
 public class BaseProtocolHeader
 {

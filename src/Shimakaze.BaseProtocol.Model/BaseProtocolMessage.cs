@@ -1,4 +1,4 @@
-namespace Shimakaze.Sdk.BaseProtocol.Model;
+namespace Shimakaze.BaseProtocol.Model;
 
 public class BaseProtocolMessage(BaseProtocolHeader header, ReadOnlyMemory<byte> body)
 {

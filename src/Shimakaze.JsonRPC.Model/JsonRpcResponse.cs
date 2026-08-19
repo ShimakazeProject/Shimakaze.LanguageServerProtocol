@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Shimakaze.Sdk.JsonRPC.Model;
+namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
 /// When a rpc call is made, the Server MUST reply with a Response, except for in the case of

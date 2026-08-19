@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Shimakaze.Sdk.JsonRPC.Model;
+namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
 /// An identifier established by the Client that MUST contain a String, Number, or NULL value if included.

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Shimakaze.Sdk.JsonRPC.Model;
+namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
 /// Source-generated JSON serialization context for all JSON-RPC types.

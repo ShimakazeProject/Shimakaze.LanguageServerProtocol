@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Shimakaze.Sdk.JsonRPC.Model;
+namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
 /// A rpc call is represented by sending a Request object to a Server.

@@ -1,4 +1,4 @@
-namespace Shimakaze.Sdk.JsonRPC.Model;
+namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
 /// To send several Request objects at the same time, the Client MAY send an Array filled with

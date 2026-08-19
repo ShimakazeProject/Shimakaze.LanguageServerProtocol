@@ -1,4 +1,4 @@
-namespace Shimakaze.Sdk.JsonRPC.Model;
+namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
 /// Predefined error codes of the JSON-RPC 2.0 protocol.

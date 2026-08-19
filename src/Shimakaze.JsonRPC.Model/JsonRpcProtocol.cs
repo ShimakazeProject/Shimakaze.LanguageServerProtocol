@@ -1,4 +1,4 @@
-namespace Shimakaze.Sdk.JsonRPC.Model;
+namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
 /// Constants of the JSON-RPC 2.0 protocol.
