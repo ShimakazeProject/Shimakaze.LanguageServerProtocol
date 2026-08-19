@@ -1,12 +1,12 @@
 ﻿using System.Text.Json;
 
-namespace Shimakaze.Sdk.LanguageServer.Model.Generator;
+namespace Shimakaze.LanguageServer.Model.Generator;
 
 /// <summary>
 /// The command line entry point of the LSP meta model to C# code generator.
 /// </summary>
 /// <remarks>
-/// <para>Usage: <c>Shimakaze.Sdk.LanguageServer.Model.Generator &lt;metaModel.json&gt; [--output &lt;dir&gt;] [--namespace &lt;ns&gt;]</c></para>
+/// <para>Usage: <c>Shimakaze.LanguageServer.Model.Generator &lt;metaModel.json&gt; [--output &lt;dir&gt;] [--namespace &lt;ns&gt;]</c></para>
 /// <para>
 /// The meta model JSON can be downloaded from
 /// <c>https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/metaModel/metaModel.json</c>.
@@ -84,7 +84,7 @@ public static class Program
     {
         public string? Input;
         public string Output = ".";
-        public string Namespace = "Shimakaze.Sdk.LanguageServer.Model";
+        public string Namespace = "Shimakaze.LanguageServer.Model";
         public bool ShowHelp;
     }
 
@@ -138,15 +138,15 @@ public static class Program
     }
 
     private static void PrintUsage() => Console.WriteLine("""
-                Shimakaze.Sdk.LanguageServer.Model.Generator
+                Shimakaze.LanguageServer.Model.Generator
                 Generates C# model code from the LSP meta model.
 
                 Usage:
-                Shimakaze.Sdk.LanguageServer.Model.Generator <metaModel.json> [options]
+                Shimakaze.LanguageServer.Model.Generator <metaModel.json> [options]
 
                 Options:
                 -o, --output <dir>      The directory to write the generated files to (default: current directory).
-                -n, --namespace <ns>    The namespace of the generated code (default: Shimakaze.Sdk.LanguageServer.Model).
+                -n, --namespace <ns>    The namespace of the generated code (default: Shimakaze.LanguageServer.Model).
                 -h, --help              Show this help.
 
                 The meta model JSON can be downloaded from:

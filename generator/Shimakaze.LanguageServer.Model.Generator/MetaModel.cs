@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Shimakaze.Sdk.LanguageServer.Model.Generator;
+namespace Shimakaze.LanguageServer.Model.Generator;
 
 /// <summary>
 /// The root of the LSP meta model document
