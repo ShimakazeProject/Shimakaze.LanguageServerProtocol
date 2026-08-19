@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Shimakaze.JsonRPC.Model;
@@ -33,7 +32,7 @@ public record class JsonRpcRequest
     /// </summary>
     [JsonPropertyName("params")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public JsonElement? Params { get; set; }
+    public JsonRpcParams? Params { get; set; }
 
     /// <summary>
     /// An identifier established by the Client that MUST contain a String or Number.
@@ -57,7 +56,7 @@ public record class JsonRpcRequest
     /// <param name="id">The identifier used to correlate the Response object.</param>
     /// <param name="params">The parameter values to be used during the invocation of the method.</param>
     /// <returns>The created request.</returns>
-    public static JsonRpcRequest Create(string method, JsonRpcId id, JsonElement? @params = null) => new()
+    public static JsonRpcRequest Create(string method, JsonRpcId id, JsonRpcParams? @params = null) => new()
     {
         Method = method,
         Id = id,
@@ -70,7 +69,7 @@ public record class JsonRpcRequest
     /// <param name="method">The name of the method to be invoked.</param>
     /// <param name="params">The parameter values to be used during the invocation of the method.</param>
     /// <returns>The created notification.</returns>
-    public static JsonRpcRequest CreateNotification(string method, JsonElement? @params = null) => new()
+    public static JsonRpcRequest CreateNotification(string method, JsonRpcParams? @params = null) => new()
     {
         Method = method,
         Params = @params,

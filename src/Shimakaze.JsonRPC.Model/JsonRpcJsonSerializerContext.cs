@@ -7,6 +7,7 @@ namespace Shimakaze.JsonRPC.Model;
 /// Enables AOT-compatible JSON serialization.
 /// </summary>
 [JsonSerializable(typeof(JsonRpcId))]
+[JsonSerializable(typeof(JsonRpcParams))]
 [JsonSerializable(typeof(JsonRpcErrorCode))]
 [JsonSerializable(typeof(JsonRpcError))]
 [JsonSerializable(typeof(JsonRpcRequest))]

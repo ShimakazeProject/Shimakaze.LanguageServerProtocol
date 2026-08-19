@@ -6,13 +6,12 @@ using Shimakaze.JsonRPC.Model;
 namespace Shimakaze.JsonRPC.Server;
 
 /// <summary>
-/// A handler of a JSON-RPC method. The <c>params</c> member of the request is passed in,
-/// and the returned value becomes the <c>result</c> member of the response.
+/// A handler of a JSON-RPC method. The handler reads the request from
+/// <see cref="JsonRpcContext.Request"/> and sets <see cref="JsonRpcContext.Response"/>
+/// to reply; the returned task completes when the handling is done.
 /// </summary>
-/// <param name="parameters">The <c>params</c> member of the request, or <see langword="null"/> when omitted.</param>
-/// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
-/// <returns>The <c>result</c> value of the response; returning <see langword="null"/> produces a <c>null</c> result.</returns>
-public delegate Task<JsonElement?> JsonRpcMethodHandler(JsonElement? parameters, CancellationToken cancellationToken);
+/// <param name="context">The context of the method invocation.</param>
+public delegate Task JsonRpcHandler(JsonRpcContext context);
 
 /// <summary>
 /// Dispatches JSON-RPC 2.0 messages to registered method handlers. This type performs no IO
@@ -21,9 +20,9 @@ public delegate Task<JsonElement?> JsonRpcMethodHandler(JsonElement? parameters,
 /// and receives the JSON to send back, or <see langword="null"/> when nothing must be replied
 /// (notifications and batches without responses).
 /// </summary>
-public sealed class JsonRpcKernelServer
+public sealed class JsonRpcServer
 {
-    private readonly ConcurrentDictionary<string, JsonRpcMethodHandler> _methods = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, JsonRpcHandler> _methods = new(StringComparer.Ordinal);
 
     private static readonly JsonElement JsonNull = JsonElement.Parse("null");
 
@@ -32,15 +31,7 @@ public sealed class JsonRpcKernelServer
     /// </summary>
     /// <param name="method">The name of the method to handle.</param>
     /// <param name="handler">The handler to invoke.</param>
-    public void Register(string method, JsonRpcMethodHandler handler) => _methods[method] = handler;
-
-    /// <summary>
-    /// Registers, or replaces, a synchronous handler of a method.
-    /// </summary>
-    /// <param name="method">The name of the method to handle.</param>
-    /// <param name="handler">The handler to invoke.</param>
-    public void Register(string method, Func<JsonElement?, JsonElement?> handler)
-        => _methods[method] = (parameters, _) => Task.FromResult(handler(parameters));
+    public void Register(string method, JsonRpcHandler handler) => _methods[method] = handler;
 
     /// <summary>
     /// Removes the handler of a method.
@@ -101,9 +92,7 @@ public sealed class JsonRpcKernelServer
     private async ValueTask<JsonRpcResponse?> HandleSingleAsync(JsonElement message, CancellationToken cancellationToken)
     {
         if (message.ValueKind != JsonValueKind.Object)
-        {
             return Failure(JsonRpcId.Null, JsonRpcErrorCode.InvalidRequest);
-        }
 
         if (message.TryGetProperty("jsonrpc", out var version) &&
             (version.ValueKind != JsonValueKind.String || version.GetString() != JsonRpcProtocol.Version))
@@ -133,10 +122,26 @@ public sealed class JsonRpcKernelServer
             }
         }
 
-        JsonElement? parameters = null;
+        JsonRpcParams parameters = default;
         if (message.TryGetProperty("params", out var parametersElement))
         {
-            parameters = parametersElement;
+            switch (parametersElement.ValueKind)
+            {
+                case JsonValueKind.Array:
+                    {
+                        using var enumerator = parametersElement.EnumerateArray();
+                        parameters = enumerator.ToArray();
+                        break;
+                    }
+                case JsonValueKind.Object:
+                    {
+                        using var enumerator = parametersElement.EnumerateObject();
+                        parameters = enumerator.ToDictionary(p => p.Name, p => p.Value);
+                        break;
+                    }
+                default:
+                    return Failure(id ?? JsonRpcId.Null, JsonRpcErrorCode.InvalidRequest);
+            }
         }
 
         if (!_methods.TryGetValue(method, out var handler))
@@ -144,10 +149,16 @@ public sealed class JsonRpcKernelServer
             return Failure(id ?? JsonRpcId.Null, JsonRpcErrorCode.MethodNotFound);
         }
 
-        JsonElement? result;
+        JsonRpcContext context = new(new JsonRpcRequest
+        {
+            Method = method,
+            Id = id,
+            Params = parameters,
+        }, cancellationToken);
+
         try
         {
-            result = await handler(parameters, cancellationToken).ConfigureAwait(false);
+            await handler(context).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -171,15 +182,16 @@ public sealed class JsonRpcKernelServer
         }
 
         if (id is null)
-        {
             return null;
-        }
 
-        return new JsonRpcResponse
-        {
-            Id = id.Value,
-            Result = result ?? JsonNull,
-        };
+        var response = context.Response;
+        if (response is null)
+            return Failure(id.Value, JsonRpcErrorCode.InternalError);
+
+        if (response.Error is null && response.Result is null)
+            response.Result = JsonNull;
+
+        return response;
     }
 
     /// <summary>
@@ -192,9 +204,7 @@ public sealed class JsonRpcKernelServer
         {
             var response = await HandleSingleAsync(message[i], cancellationToken).ConfigureAwait(false);
             if (response is not null)
-            {
                 responses.Add(response);
-            }
         }
 
         return responses.Count switch
