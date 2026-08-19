@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Shimakaze.BaseProtocol.Model\Shimakaze.BaseProtocol.Model.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -11,6 +11,7 @@
     <File Path="nuget.config" />
   </Folder>
   <Project Path="src/Shimakaze.BaseProtocol.Model/Shimakaze.BaseProtocol.Model.csproj" />
+  <Project Path="src/Shimakaze.BaseProtocol.Server/Shimakaze.BaseProtocol.Server.csproj" />
   <Project Path="src/Shimakaze.JsonRPC.Model/Shimakaze.JsonRPC.Model.csproj" />
   <Project Path="src/Shimakaze.LanguageServer.Model/Shimakaze.LanguageServer.Model.csproj" />
   <Project Path="generator/Shimakaze.LanguageServer.Model.Generator/Shimakaze.LanguageServer.Model.Generator.csproj" />
