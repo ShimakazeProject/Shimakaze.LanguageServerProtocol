@@ -10,8 +10,8 @@
     <File Path="LICENSE" />
     <File Path="nuget.config" />
   </Folder>
+  <Project Path="generator/Shimakaze.Sdk.LanguageServer.Model.Generator/Shimakaze.Sdk.LanguageServer.Model.Generator.csproj" />
   <Project Path="src/Shimakaze.Sdk.BaseProtocol.Model/Shimakaze.Sdk.BaseProtocol.Model.csproj" />
   <Project Path="src/Shimakaze.Sdk.JsonRPC.Model/Shimakaze.Sdk.JsonRPC.Model.csproj" />
   <Project Path="src/Shimakaze.Sdk.LanguageServer.Model/Shimakaze.Sdk.LanguageServer.Model.csproj" />
-  <Project Path="src/Shimakaze.Sdk.LanguageServer.Model.Generator/Shimakaze.Sdk.LanguageServer.Model.Generator.csproj" />
 </Solution>
