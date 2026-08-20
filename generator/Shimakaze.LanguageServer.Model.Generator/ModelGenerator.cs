@@ -281,38 +281,26 @@ public sealed class ModelGenerator
     /// <summary>
     /// Resolves a meta type reference to a C# type name.
     /// </summary>
-    private string ResolveType(TypeRef t, string owner)
+    private string ResolveType(TypeRef t, string owner) => t.Kind switch
     {
-        switch (t.Kind)
+        "base" => t.Name switch
         {
-            case "base":
-                return t.Name switch
-                {
-                    "string" or "DocumentUri" or "URI" or "Pattern" or "RegularExpressionEngineKind" or "ChangeAnnotationIdentifier" => "string",
-                    "integer" => "int",
-                    "uinteger" => "uint",
-                    "decimal" => "double",
-                    "boolean" => "bool",
-                    _ => throw new InvalidOperationException($"Unknown base type '{t.Name}' in '{owner}'."),
-                };
-            case "reference":
-                return ResolveReference(t.Name ?? string.Empty, owner);
-            case "array":
-                return $"List<{ResolveType(t.Element ?? throw new InvalidOperationException($"Array without element in '{owner}'."), owner)}>";
-            case "map":
-                return $"Dictionary<string, {ResolveType(t.GetMapValueType() ?? throw new InvalidOperationException($"Map without value type in '{owner}'."), owner)}>";
-            case "or":
-                return ResolveOr(t, owner);
-            case "tuple":
-                return "UintPair";
-            case "stringLiteral":
-                return "string";
-            case "literal":
-                return EmptyObject;
-            default:
-                throw new InvalidOperationException($"Unknown type kind '{t.Kind}' in '{owner}'.");
-        }
-    }
+            "string" or "DocumentUri" or "URI" or "Pattern" or "RegularExpressionEngineKind" or "ChangeAnnotationIdentifier" => "string",
+            "integer" => "int",
+            "uinteger" => "uint",
+            "decimal" => "double",
+            "boolean" => "bool",
+            _ => throw new InvalidOperationException($"Unknown base type '{t.Name}' in '{owner}'."),
+        },
+        "reference" => ResolveReference(t.Name ?? string.Empty, owner),
+        "array" => $"List<{ResolveType(t.Element ?? throw new InvalidOperationException($"Array without element in '{owner}'."), owner)}>",
+        "map" => $"Dictionary<string, {ResolveType(t.GetMapValueType() ?? throw new InvalidOperationException($"Map without value type in '{owner}'."), owner)}>",
+        "or" => ResolveOr(t, owner),
+        "tuple" => "UintPair",
+        "stringLiteral" => "string",
+        "literal" => EmptyObject,
+        _ => throw new InvalidOperationException($"Unknown type kind '{t.Kind}' in '{owner}'."),
+    };
 
     private string ResolveReference(string name, string owner)
     {
