@@ -47,3 +47,50 @@ public sealed class JsonRpcIdJsonTypeClassifier : JsonTypeClassifierFactory
             };
         });
 }
+
+
+/// <summary>
+/// Compares <see cref="JsonRpcId"/> values by their value, so that requests and
+/// cancellations with the same id are correlated regardless of the case type.
+/// </summary>
+public sealed class JsonRpcIdEqualityComparer : IEqualityComparer<JsonRpcId>
+{
+    public static JsonRpcIdEqualityComparer Instance { get; } = new();
+
+    private JsonRpcIdEqualityComparer()
+    {
+    }
+
+    /// <inheritdoc/>
+    public bool Equals(JsonRpcId x, JsonRpcId y)
+    {
+        object? xValue = x.Value;
+        object? yValue = y.Value;
+        if (ReferenceEquals(xValue, yValue))
+            return true;
+        if (xValue is null || yValue is null)
+            return false;
+
+        return xValue switch
+        {
+            long l => yValue is long yl && l == yl,
+            string s => yValue is string ys && string.Equals(s, ys, StringComparison.Ordinal),
+            _ => false
+        };
+    }
+
+    /// <inheritdoc/>
+    public int GetHashCode(JsonRpcId id)
+    {
+        object? value = id.Value;
+        if (value is null)
+            return 0;
+
+        return value switch
+        {
+            long l => l.GetHashCode(),
+            string s => s.GetHashCode(),
+            _ => value.GetHashCode()
+        };
+    }
+}
