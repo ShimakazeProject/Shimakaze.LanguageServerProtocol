@@ -10,7 +10,7 @@ on:
       - .github/workflows/CI.yaml
       - global.json
       - nuget.config
-      - Shimakaze.LanguageServer.slnx
+      - Shimakaze.LanguageServerProtocol.slnx
       - Directory.Build.props
       - Directory.Packages.props
       - Directory.Polyfill.props
@@ -25,7 +25,7 @@ on:
       - .github/workflows/CI.yaml
       - global.json
       - nuget.config
-      - Shimakaze.LanguageServer.slnx
+      - Shimakaze.LanguageServerProtocol.slnx
       - Directory.Build.props
       - Directory.Packages.props
       - Directory.Polyfill.props

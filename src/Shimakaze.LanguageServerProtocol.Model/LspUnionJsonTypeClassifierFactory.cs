@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
-namespace Shimakaze.LanguageServer.Model;
+namespace Shimakaze.LanguageServerProtocol.Model;
 
 /// <summary>
 /// Base class for JSON type classifiers that disambiguate the case types of the union <typeparamref name="T"/>.

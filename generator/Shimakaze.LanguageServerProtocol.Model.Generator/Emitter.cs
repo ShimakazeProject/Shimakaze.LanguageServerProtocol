@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Shimakaze.LanguageServer.Model.Generator;
+namespace Shimakaze.LanguageServerProtocol.Model.Generator;
 
 /// <summary>
 /// Converts meta model documentation into XML doc comment text.

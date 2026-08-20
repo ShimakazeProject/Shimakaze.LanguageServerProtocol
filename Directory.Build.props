@@ -17,8 +17,8 @@
   <PropertyGroup>
     <Authors>Shimakaze.Org</Authors>
     <Copyright>Copyright © 2026 - $([System.DateTime]::Now.ToString("yyyy")) $(Authors)</Copyright>
-    <PackageProjectUrl>https://github.com/ShimakazeProject/Shimakaze.LanguageServer</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/ShimakazeProject/Shimakaze.LanguageServer.git</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/ShimakazeProject/Shimakaze.LanguageServerProtocol</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ShimakazeProject/Shimakaze.LanguageServerProtocol.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>

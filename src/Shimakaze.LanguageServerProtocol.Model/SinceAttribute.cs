@@ -1,4 +1,4 @@
-namespace Shimakaze.LanguageServer.Model;
+namespace Shimakaze.LanguageServerProtocol.Model;
 
 /// <summary>
 /// Marks a type or member as being introduced in a specific LSP specification version.
