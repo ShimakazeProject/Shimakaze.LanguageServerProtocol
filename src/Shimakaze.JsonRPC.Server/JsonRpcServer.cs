@@ -20,11 +20,23 @@ public delegate Task JsonRpcHandler(JsonRpcContext context);
 /// and receives the JSON to send back, or <see langword="null"/> when nothing must be replied
 /// (notifications and batches without responses).
 /// </summary>
-public sealed class JsonRpcServer
+/// <remarks>
+/// Initializes a new instance of the <see cref="JsonRpcServer"/> class.
+/// </remarks>
+/// <param name="options"></param>
+/// <param name="services">The provider used to resolve services for method parameters, or <see langword="null"/> for none.</param>
+public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvider? services = null) : IJsonRpcServerEndpointRouter
 {
     private readonly ConcurrentDictionary<string, JsonRpcHandler> _methods = new(StringComparer.Ordinal);
 
     private static readonly JsonElement JsonNull = JsonElement.Parse("null");
+
+    /// <summary>
+    /// Gets the provider used to resolve services for method parameters, or
+    /// <see langword="null"/> when no provider is configured.
+    /// </summary>
+    public IServiceProvider? Services { get; } = services;
+    public JsonSerializerOptions JsonOptions { get; } = options;
 
     /// <summary>
     /// Registers, or replaces, the handler of a method.
@@ -32,6 +44,14 @@ public sealed class JsonRpcServer
     /// <param name="method">The name of the method to handle.</param>
     /// <param name="handler">The handler to invoke.</param>
     public void Register(string method, JsonRpcHandler handler) => _methods[method] = handler;
+
+    public JsonRpcServer Add(string method, JsonRpcHandler handler)
+    {
+        Register(method, handler);
+        return this;
+    }
+
+    IJsonRpcServerEndpointRouter IJsonRpcServerEndpointRouter.Add(string method, JsonRpcHandler handler) => Add(method, handler);
 
     /// <summary>
     /// Removes the handler of a method.
@@ -114,7 +134,7 @@ public sealed class JsonRpcServer
         {
             try
             {
-                id = idElement.Deserialize(JsonRpcJsonSerializerContext.Default.JsonRpcId);
+                id = idElement.Deserialize(JsonOptions.GetTypeInfo<JsonRpcId>());
             }
             catch (JsonException)
             {
@@ -211,20 +231,20 @@ public sealed class JsonRpcServer
         {
             0 => null,
             1 => SerializeResponse(responses[0]),
-            _ => JsonSerializer.SerializeToElement(responses, JsonRpcJsonSerializerContext.Default.ListJsonRpcResponse)
+            _ => JsonSerializer.SerializeToElement(responses, JsonOptions.GetTypeInfo<List<JsonRpcResponse>>())
         };
     }
 
     /// <summary>
     /// Serializes a response into a <see cref="JsonElement"/>.
     /// </summary>
-    private static JsonElement SerializeResponse(JsonRpcResponse response)
-        => JsonSerializer.SerializeToElement(response, JsonRpcJsonSerializerContext.Default.JsonRpcResponse);
+    private JsonElement SerializeResponse(JsonRpcResponse response)
+        => JsonSerializer.SerializeToElement(response, JsonOptions.GetTypeInfo<JsonRpcResponse>());
 
     /// <summary>
     /// Creates a failure response with a predefined error code and serializes it.
     /// </summary>
-    private static JsonElement? ErrorResponse(JsonRpcErrorCode code, string? message = null)
+    private JsonElement? ErrorResponse(JsonRpcErrorCode code, string? message = null)
         => SerializeResponse(Failure(JsonRpcId.Null, code, message));
 
     /// <summary>
