@@ -2,10 +2,8 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFrameworks>$(ToolTargetFrameworks)</TargetFrameworks>
+    <PackAsTool>true</PackAsTool>
     <IsPackable>false</IsPackable>
-    <IsAotCompatible>false</IsAotCompatible>
-    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
 
   <ItemGroup>

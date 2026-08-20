@@ -105,9 +105,9 @@ internal static class DelegateEndpoint
         }
         else
         {
-            if (funcReturnType.IsAssignableTo(typeof(Task)))
+            if (funcReturnType.IsAssignableTo<Task>())
                 return typeof(void);
-            if (funcReturnType.IsAssignableTo(typeof(ValueTask)))
+            if (funcReturnType.IsAssignableTo<ValueTask>())
                 return typeof(void);
         }
 
@@ -141,7 +141,7 @@ internal static class DelegateEndpoint
         }
         else
         {
-            if (funcReturnType.IsAssignableTo(typeof(Task)))
+            if (funcReturnType.IsAssignableTo<Task>())
             {
                 return async value =>
                 {
@@ -150,7 +150,7 @@ internal static class DelegateEndpoint
                     return null;
                 };
             }
-            else if (funcReturnType.IsAssignableTo(typeof(ValueTask)))
+            else if (funcReturnType.IsAssignableTo<ValueTask>())
             {
                 return async value =>
                 {
