@@ -39,6 +39,16 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
     public JsonSerializerOptions JsonOptions { get; } = options;
 
     /// <summary>
+    /// Gets or sets a function that resolves the cancellation token of an individual request
+    /// before it is dispatched, for example to support cancelling requests by id. The function
+    /// receives the parsed request and the token passed to
+    /// <see cref="DispatchAsync(string, CancellationToken)"/>, and returns the token to expose
+    /// on the <see cref="JsonRpcContext"/> of the request. When unset, the token passed to
+    /// <see cref="DispatchAsync(string, CancellationToken)"/> is used for every request.
+    /// </summary>
+    public Func<JsonRpcRequest, CancellationToken, CancellationToken>? RequestCancellationTokenResolver { get; set; }
+
+    /// <summary>
     /// Registers, or replaces, the handler of a method.
     /// </summary>
     /// <param name="method">The name of the method to handle.</param>
@@ -143,7 +153,7 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
         }
 
         JsonRpcParams parameters = default;
-        if (message.TryGetProperty("params", out var parametersElement))
+        if (message.TryGetProperty("params", out var parametersElement) && parametersElement.ValueKind != JsonValueKind.Null)
         {
             switch (parametersElement.ValueKind)
             {
@@ -166,15 +176,21 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
 
         if (!_methods.TryGetValue(method, out var handler))
         {
-            return Failure(id ?? JsonRpcId.Null, JsonRpcErrorCode.MethodNotFound);
+            return id is null ? null : Failure(id.Value, JsonRpcErrorCode.MethodNotFound);
         }
 
-        JsonRpcContext context = new(new JsonRpcRequest
+        JsonRpcRequest request = new()
         {
             Method = method,
             Id = id,
             Params = parameters,
-        }, cancellationToken);
+        };
+
+        var token = RequestCancellationTokenResolver is { } resolver
+            ? resolver(request, cancellationToken)
+            : cancellationToken;
+
+        JsonRpcContext context = new(request, token);
 
         try
         {
