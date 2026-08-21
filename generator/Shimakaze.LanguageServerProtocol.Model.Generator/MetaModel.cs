@@ -121,7 +121,7 @@ public sealed class TypeRef
     /// <summary>
     /// Gets the value type reference for <c>map</c> kinds, or <c>null</c>.
     /// </summary>
-    public TypeRef? GetMapValueType() => Value is { } v && v.ValueKind == JsonValueKind.Object ? v.Deserialize<TypeRef>() : null;
+    public TypeRef? GetMapValueType() => Value is { } v && v.ValueKind == JsonValueKind.Object ? v.Deserialize(MetaModelJsonContext.Default.TypeRef) : null;
 }
 
 /// <summary>

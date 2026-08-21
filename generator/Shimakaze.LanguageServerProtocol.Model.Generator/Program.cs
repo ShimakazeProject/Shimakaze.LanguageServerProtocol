@@ -14,8 +14,6 @@ namespace Shimakaze.LanguageServerProtocol.Model.Generator;
 /// </remarks>
 public static class Program
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-
     /// <summary>
     /// Runs the generator without any interactive prompts.
     /// </summary>
@@ -47,7 +45,7 @@ public static class Program
             MetaModel? meta;
             using (var stream = File.OpenRead(input))
             {
-                meta = JsonSerializer.Deserialize<MetaModel>(stream, JsonOptions);
+                meta = JsonSerializer.Deserialize(stream, MetaModelJsonContext.Default.MetaModel);
             }
             if (meta is null)
             {
