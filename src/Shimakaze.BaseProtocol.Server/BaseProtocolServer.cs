@@ -1,4 +1,4 @@
-﻿using System.Buffers;
+using System.Buffers;
 using System.IO.Pipelines;
 using System.Runtime.ExceptionServices;
 using System.Text;
@@ -96,12 +96,12 @@ public sealed class BaseProtocolServer(PipeReader input, PipeWriter output) : ID
     {
         await foreach (var message in _messages.Reader.ReadAllAsync(cancellationToken).ConfigureAwait(false))
         {
-            string header = $"Content-Length: {message.Body.Length}\r\nContent-Type: {message.Header.ContentType}\r\n\r\n";
-            output.Write(Encoding.UTF8.GetBytes(header));
+            foreach (var header in message.Header.Headers)
+                await output.WriteAsync(Encoding.UTF8.GetBytes($"{header.Key}: {header.Value}\r\n"), cancellationToken);
+
+            output.Write("\r\n"u8);
             if (!message.Body.IsEmpty)
-            {
-                output.Write(message.Body.Span);
-            }
+                await output.WriteAsync(message.Body, cancellationToken);
 
             await output.FlushAsync(cancellationToken).ConfigureAwait(false);
         }
