@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackAsTool>true</PackAsTool>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Shimakaze.LanguageServerProtocol.Server\Shimakaze.LanguageServerProtocol.Server.csproj" />
+    <ProjectReference Include="..\..\src\Shimakaze.BaseProtocol.Server\Shimakaze.BaseProtocol.Server.csproj" />
+  </ItemGroup>
+
+</Project>
