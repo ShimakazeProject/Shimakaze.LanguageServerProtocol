@@ -16,7 +16,7 @@ public delegate Task JsonRpcHandler(JsonRpcContext context);
 /// <summary>
 /// Dispatches JSON-RPC 2.0 messages to registered method handlers. This type performs no IO
 /// of its own: the caller passes a JSON string or <see cref="JsonElement"/> to
-/// <see cref="DispatchAsync(string, CancellationToken)"/> / <see cref="DispatchAsync(JsonElement, CancellationToken)"/>
+/// <see cref="DispatchAsync(JsonElement, CancellationToken)"/>
 /// and receives the JSON to send back, or <see langword="null"/> when nothing must be replied
 /// (notifications and batches without responses).
 /// </summary>
@@ -25,7 +25,7 @@ public delegate Task JsonRpcHandler(JsonRpcContext context);
 /// </remarks>
 /// <param name="options"></param>
 /// <param name="services">The provider used to resolve services for method parameters, or <see langword="null"/> for none.</param>
-public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvider? services = null) : IJsonRpcServerEndpointRouter
+public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvider? services = null) : IJsonRpcServerEndpointRouter, IJsonRpcServer
 {
     private readonly ConcurrentDictionary<string, JsonRpcHandler> _methods = new(StringComparer.Ordinal);
 
@@ -42,9 +42,9 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
     /// Gets or sets a function that resolves the cancellation token of an individual request
     /// before it is dispatched, for example to support cancelling requests by id. The function
     /// receives the parsed request and the token passed to
-    /// <see cref="DispatchAsync(string, CancellationToken)"/>, and returns the token to expose
+    /// <see cref="DispatchAsync(JsonElement, CancellationToken)"/>, and returns the token to expose
     /// on the <see cref="JsonRpcContext"/> of the request. When unset, the token passed to
-    /// <see cref="DispatchAsync(string, CancellationToken)"/> is used for every request.
+    /// <see cref="DispatchAsync(JsonElement, CancellationToken)"/> is used for every request.
     /// </summary>
     public Func<JsonRpcRequest, CancellationToken, CancellationToken>? RequestCancellationTokenResolver { get; set; }
 
@@ -63,34 +63,14 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
 
     IJsonRpcServerEndpointRouter IJsonRpcServerEndpointRouter.Add(string method, JsonRpcHandler handler) => Add(method, handler);
 
+    IJsonRpcServer IJsonRpcServer.Add(string method, JsonRpcHandler handler) => Add(method, handler);
+
     /// <summary>
     /// Removes the handler of a method.
     /// </summary>
     /// <param name="method">The name of the method to remove.</param>
     /// <returns><see langword="true"/> when a handler was removed.</returns>
     public bool Unregister(string method) => _methods.TryRemove(method, out _);
-
-    /// <summary>
-    /// Parses a JSON-RPC message and dispatches it.
-    /// </summary>
-    /// <param name="json">The JSON text of the message.</param>
-    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
-    /// <returns>The JSON to reply with, or <see langword="null"/> when no reply is required.</returns>
-    public async ValueTask<JsonElement?> DispatchAsync(string json, CancellationToken cancellationToken = default)
-    {
-        JsonElement message;
-        try
-        {
-            message = JsonElement.Parse(json);
-        }
-        catch (JsonException exception)
-        {
-            var error = JsonRpcError.FromCode(JsonRpcErrorCode.ParseError, data: JsonSerializer.SerializeToElement(exception.Message, JsonRpcJsonSerializerContext.Default.String));
-            return SerializeResponse(JsonRpcResponse.Failure(JsonRpcId.Null, error));
-        }
-
-        return await DispatchAsync(message, cancellationToken).ConfigureAwait(false);
-    }
 
     /// <summary>
     /// Dispatches a JSON-RPC message. Requests are answered with a response, notifications are
@@ -102,9 +82,9 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
     public async ValueTask<JsonElement?> DispatchAsync(JsonElement message, CancellationToken cancellationToken = default) => message.ValueKind switch
     {
         JsonValueKind.Object => await DispatchSingleAsync(message, cancellationToken).ConfigureAwait(false),
-        JsonValueKind.Array when message.GetArrayLength() == 0 => ErrorResponse(JsonRpcErrorCode.InvalidRequest),
+        JsonValueKind.Array when message.GetArrayLength() == 0 => this.ErrorResponse(JsonRpcErrorCode.InvalidRequest),
         JsonValueKind.Array => await DispatchBatchAsync(message, cancellationToken).ConfigureAwait(false),
-        _ => ErrorResponse(JsonRpcErrorCode.InvalidRequest)
+        _ => this.ErrorResponse(JsonRpcErrorCode.InvalidRequest)
     };
 
     /// <summary>
@@ -113,7 +93,7 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
     private async ValueTask<JsonElement?> DispatchSingleAsync(JsonElement message, CancellationToken cancellationToken)
     {
         var response = await HandleSingleAsync(message, cancellationToken).ConfigureAwait(false);
-        return response is null ? null : SerializeResponse(response);
+        return response is null ? null : this.SerializeResponse(response);
     }
 
     /// <summary>
@@ -246,32 +226,20 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
         return responses.Count switch
         {
             0 => null,
-            1 => SerializeResponse(responses[0]),
+            1 => this.SerializeResponse(responses[0]),
             _ => JsonSerializer.SerializeToElement(responses, JsonOptions.GetTypeInfo<List<JsonRpcResponse>>())
         };
     }
 
     /// <summary>
-    /// Serializes a response into a <see cref="JsonElement"/>.
-    /// </summary>
-    private JsonElement SerializeResponse(JsonRpcResponse response)
-        => JsonSerializer.SerializeToElement(response, JsonOptions.GetTypeInfo<JsonRpcResponse>());
-
-    /// <summary>
-    /// Creates a failure response with a predefined error code and serializes it.
-    /// </summary>
-    private JsonElement? ErrorResponse(JsonRpcErrorCode code, string? message = null)
-        => SerializeResponse(Failure(JsonRpcId.Null, code, message));
-
-    /// <summary>
     /// Creates a failure response with a predefined error code.
     /// </summary>
-    private static JsonRpcResponse Failure(JsonRpcId id, JsonRpcErrorCode code, string? message = null)
+    internal static JsonRpcResponse Failure(JsonRpcId id, JsonRpcErrorCode code, string? message = null)
         => JsonRpcResponse.Failure(id, JsonRpcError.FromCode(code, message));
 
     /// <summary>
     /// Creates a failure response with the given error object.
     /// </summary>
-    private static JsonRpcResponse Failure(JsonRpcId id, JsonRpcError error)
+    internal static JsonRpcResponse Failure(JsonRpcId id, JsonRpcError error)
         => JsonRpcResponse.Failure(id, error);
 }

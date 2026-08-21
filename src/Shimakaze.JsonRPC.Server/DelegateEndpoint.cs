@@ -34,7 +34,9 @@ internal static class DelegateEndpoint
         }
 
         var resultType = GetResultType(delegateReturnType);
-        var resultTypeInfo = jsonOptions.GetTypeInfo(resultType);
+        var resultTypeInfo = resultType != typeof(void)
+            ? jsonOptions.GetTypeInfo(resultType)
+            : null;
         var asyncFunc = CreateAsyncFunc(delegateReturnType);
 
         object?[] BindByPosition(JsonElement[] array)
@@ -105,7 +107,9 @@ internal static class DelegateEndpoint
 
             context.Response = JsonRpcResponse.Success(
                 context.Request.Id.Value,
-                JsonSerializer.SerializeToElement(result, resultTypeInfo));
+                resultTypeInfo is not null
+                    ? JsonSerializer.SerializeToElement(result, resultTypeInfo)
+                    : default);
         };
     }
 

@@ -9,23 +9,8 @@ namespace Shimakaze.JsonRPC.Server;
 /// of returning a plain value. Return it from a delegate registered with
 /// <see cref="JsonRpcServerEndpointExtensions.Add{TDelegate}"/>.
 /// </summary>
-public sealed class JsonRpcResult
+public readonly union JsonRpcResult(JsonRpcError, JsonRpcResponse)
 {
-    private readonly JsonRpcError? _error;
-    private readonly JsonRpcResponse? _response;
-
-    private JsonRpcResult(JsonRpcError error)
-    {
-        _error = error;
-    }
-
-
-    private JsonRpcResult(JsonRpcResponse response)
-    {
-        _response = response;
-    }
-
-
     /// <summary>
     /// Creates a result that reports an error.
     /// </summary>
@@ -57,5 +42,10 @@ public sealed class JsonRpcResult
     /// </summary>
     /// <param name="id">The id of the request being answered.</param>
     /// <returns>The response.</returns>
-    internal JsonRpcResponse ToResponse(JsonRpcId id) => _response ?? JsonRpcResponse.Failure(id, _error!);
+    internal JsonRpcResponse ToResponse(JsonRpcId id) => Value switch
+    {
+        JsonRpcResponse r => r,
+        JsonRpcError e => JsonRpcResponse.Failure(id, e),
+        _ => throw new InvalidOperationException()
+    };
 }
