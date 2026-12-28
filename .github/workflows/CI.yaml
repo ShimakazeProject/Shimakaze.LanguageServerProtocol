@@ -17,6 +17,7 @@ on:
       - 'generator/**/*'
       - 'src/**/*'
       - LSPVersion
+      - dotnet-tools.json
 
   pull_request:
     branches:
@@ -32,6 +33,7 @@ on:
       - 'generator/**/*'
       - 'src/**/*'
       - LSPVersion
+      - dotnet-tools.json
 
 jobs:
   build:
@@ -50,6 +52,29 @@ jobs:
           global-json-file: ./global.json
           config-file: ./nuget.config
           cache-dependency-path: '**/packages.lock.json'
+
+      - name: 还原 .Net 工具
+        run: dotnet tool restore
+
+      - name: 生成版本文件
+        shell: pwsh
+        run: |
+          $Version = dotnet tool run gitver | ConvertFrom-Json
+          @"
+          <Project>
+            <PropertyGroup>
+              <Version>$($Version.SemVer)</Version>
+              <VersionPrefix>$($Version.MajorMinorPatch)</VersionPrefix>
+              <VersionSuffix>$($Version.PreReleaseTag)</VersionSuffix>
+              <PackageVersion>$($Version.FullSemVer)</PackageVersion>
+              <InformationalVersion>$($Version.InformationalVersion)</InformationalVersion>
+              <AssemblyVersion>$($Version.AssemblySemVer)</AssemblyVersion>
+              <FileVersion>$($Version.AssemblyFileSemVer)</FileVersion>
+              <RepositoryBranch>$($Version.Branch)</RepositoryBranch>
+              <RepositoryCommit>$($Version.Sha)</RepositoryCommit>
+            </PropertyGroup>
+          </Project>
+          "@ | Set-Content Directory.Version.props -Encoding utf8
 
       - name: 还原
         run: dotnet restore --graph --artifacts-path artifacts

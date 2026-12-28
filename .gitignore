@@ -487,3 +487,6 @@ $RECYCLE.BIN/
 *.swp
 
 metaModel.json
+
+# 由 scripts/New-VersionProps.ps1 生成
+Directory.Version.props

@@ -2,22 +2,18 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <GitVersionTargetFramework>net10.0</GitVersionTargetFramework>
-    <UseProjectNamespaceForGitVersionInformation>true</UseProjectNamespaceForGitVersionInformation>
   </PropertyGroup>
   <ItemGroup>
     <GlobalPackageReference Include="IDisposableAnalyzers" Version="4.0.8" />
-    <GlobalPackageReference Include="GitVersion.MsBuild" Version="6.8.2" />
   </ItemGroup>
   <ItemGroup>
-    <PackageVersion Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.10" />
-    <PackageVersion Include="Polyfill" Version="11.2.0" />
-    <PackageVersion Include="System.Collections.Immutable" Version="10.0.10" />
-    <PackageVersion Include="System.IO.Pipelines" Version="10.0.10" />
+    <PackageVersion Include="Polyfill" Version="12.2.0" />
+    <PackageVersion Include="System.Collections.Immutable" Version="11.0.1" />
+    <PackageVersion Include="System.IO.Pipelines" Version="11.0.1" />
     <PackageVersion Include="System.Memory" Version="4.6.3" />
     <PackageVersion Include="System.Runtime.InteropServices.RuntimeInformation" Version="4.3.0" />
-    <PackageVersion Include="System.Text.Json" Version="11.0.0-preview.7.26381.103" />
-    <PackageVersion Include="System.Threading.Channels" Version="10.0.10" />
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
+    <PackageVersion Include="System.Threading.Channels" Version="11.0.1" />
     <PackageVersion Include="System.Threading.Tasks.Extensions" Version="4.6.3" />
     <PackageVersion Include="System.ValueTuple" Version="4.6.2" />
   </ItemGroup>
