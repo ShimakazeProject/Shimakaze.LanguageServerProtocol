@@ -116,7 +116,7 @@ public sealed class LanguageServer : IJsonRpcServer, IDisposable
     /// <summary>
     /// Gets the trace setting received from the client through <c>$/setTrace</c>.
     /// </summary>
-    public string Trace
+    public TraceValue Trace
     {
         get; private set
         {
@@ -424,10 +424,10 @@ public sealed class LanguageServer : IJsonRpcServer, IDisposable
 /// <summary>
 /// The event arguments of the <see cref="LanguageServer.TraceChanged"/> event.
 /// </summary>
-public sealed class TraceChangedEventArgs(string value) : EventArgs
+public sealed class TraceChangedEventArgs(TraceValue value) : EventArgs
 {
     /// <summary>
     /// Gets the new trace setting, one of the values of <see cref="TraceValue"/>.
     /// </summary>
-    public string Value { get; } = value;
+    public TraceValue Value { get; } = value;
 }
