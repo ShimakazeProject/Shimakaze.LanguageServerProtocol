@@ -320,9 +320,9 @@ public sealed class ModelGenerator
         {
             return name;
         }
-        if (_enumerations.TryGetValue(name, out var enumeration))
+        if (_enumerations.ContainsKey(name))
         {
-            return enumeration.Type?.Name == "string" ? "string" : name;
+            return name;
         }
         if (_unions.ContainsKey(name))
         {
@@ -604,9 +604,9 @@ public sealed class ModelGenerator
                 pattern = "JsonTokenType.Number";
                 return true;
             default:
-                if (_enumerations.ContainsKey(type))
+                if (_enumerations.TryGetValue(type, out var enumeration))
                 {
-                    pattern = "JsonTokenType.Number";
+                    pattern = enumeration.Type?.Name == "string" ? "JsonTokenType.String" : "JsonTokenType.Number";
                     return true;
                 }
                 return false;
@@ -745,12 +745,14 @@ public sealed class ModelGenerator
         EmitAttributes(sb, def.Since, def.Deprecated);
         if (def.Type?.Name == "string")
         {
-            sb.AppendLine(CultureInfo.InvariantCulture, $"public static class {def.Name}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"[JsonConverter(typeof(JsonStringEnumConverter<{def.Name}>))]");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"public enum {def.Name}");
             sb.AppendLine("{");
             foreach (var v in def.Values)
             {
                 EmitDocs(sb, v.Documentation);
-                sb.AppendLine(CultureInfo.InvariantCulture, $"    public const string {ToPascalCase(v.Name)} = \"{v.Value?.GetString()}\";");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"    [JsonStringEnumMemberName(\"{v.Value?.GetString()}\")]");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"    {ToPascalCase(v.Name)},");
             }
             sb.AppendLine("}");
             return sb.ToString();
@@ -1026,7 +1028,7 @@ public sealed class ModelGenerator
         sb.AppendLine("/// </summary>");
         var types = new List<string>();
         types.AddRange(_structureOrder.Where(ShouldEmitStructure));
-        types.AddRange(_enumOrder.Where(n => _enumerations[n].Type?.Name != "string"));
+        types.AddRange(_enumOrder);
         types.AddRange(_unionOrder.Select(u => u.Name));
         types.Add("UintPair");
         foreach (string type in types)
