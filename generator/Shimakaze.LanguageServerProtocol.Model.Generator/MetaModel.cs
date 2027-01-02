@@ -4,10 +4,9 @@ using System.Text.Json.Serialization;
 namespace Shimakaze.LanguageServerProtocol.Model.Generator;
 
 /// <summary>
-/// The root of the LSP meta model document
-/// (see <c>https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/metaModel/metaModel.json</c>).
+/// The root of the LSP meta model document (see <c>https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/metaModel/metaModel.json</c>).
 /// </summary>
-public sealed class MetaModel
+internal sealed class MetaModel
 {
     [JsonPropertyName("metaData")]
     public MetaModelData? MetaData { get; set; }
@@ -28,7 +27,7 @@ public sealed class MetaModel
     public List<MessageDef> Notifications { get; set; } = [];
 }
 
-public sealed class MetaModelData
+internal sealed class MetaModelData
 {
     [JsonPropertyName("version")]
     public string? Version { get; set; }
@@ -37,7 +36,7 @@ public sealed class MetaModelData
 /// <summary>
 /// A structure of the meta model (maps to a C# <c>record class</c>).
 /// </summary>
-public sealed class StructureDef
+internal sealed class StructureDef
 {
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
@@ -64,7 +63,7 @@ public sealed class StructureDef
 /// <summary>
 /// A property of a <see cref="StructureDef"/>.
 /// </summary>
-public sealed class PropertyDef
+internal sealed class PropertyDef
 {
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
@@ -86,10 +85,10 @@ public sealed class PropertyDef
 }
 
 /// <summary>
-/// A reference to a type of the meta model
-/// (<c>base</c>, <c>reference</c>, <c>array</c>, <c>map</c>, <c>or</c>, <c>tuple</c>, <c>stringLiteral</c> or <c>literal</c>).
+/// A reference to a type of the meta model ( <c>base</c>, <c>reference</c>, <c>array</c>,
+/// <c>map</c>, <c>or</c>, <c>tuple</c>, <c>stringLiteral</c> or <c>literal</c>).
 /// </summary>
-public sealed class TypeRef
+internal sealed class TypeRef
 {
     [JsonPropertyName("kind")]
     public string Kind { get; set; } = string.Empty;
@@ -125,10 +124,10 @@ public sealed class TypeRef
 }
 
 /// <summary>
-/// An enumeration of the meta model
-/// (maps to a C# <c>enum</c> for integer enums or a <c>static class</c> with string constants otherwise).
+/// An enumeration of the meta model (maps to a C# <c>enum</c> for integer enums or a <c>static
+/// class</c> with string constants otherwise).
 /// </summary>
-public sealed class EnumDef
+internal sealed class EnumDef
 {
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
@@ -152,7 +151,7 @@ public sealed class EnumDef
 /// <summary>
 /// A value of an <see cref="EnumDef"/>.
 /// </summary>
-public sealed class EnumValueDef
+internal sealed class EnumValueDef
 {
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
@@ -171,10 +170,10 @@ public sealed class EnumValueDef
 }
 
 /// <summary>
-/// A type alias of the meta model
-/// (maps to a C# <c>union</c> when the aliased type is a union, or to the resolved type otherwise).
+/// A type alias of the meta model (maps to a C# <c>union</c> when the aliased type is a union, or
+/// to the resolved type otherwise).
 /// </summary>
-public sealed class TypeAliasDef
+internal sealed class TypeAliasDef
 {
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
@@ -195,13 +194,28 @@ public sealed class TypeAliasDef
 /// <summary>
 /// A request or notification of the meta model.
 /// </summary>
-public sealed class MessageDef
+internal sealed class MessageDef
 {
     [JsonPropertyName("method")]
     public string Method { get; set; } = string.Empty;
 
     [JsonPropertyName("typeName")]
     public string TypeName { get; set; } = string.Empty;
+
+    [JsonPropertyName("params")]
+    public TypeRef? Params { get; set; }
+
+    [JsonPropertyName("result")]
+    public TypeRef? Result { get; set; }
+
+    [JsonPropertyName("messageDirection")]
+    public string? MessageDirection { get; set; }
+
+    [JsonPropertyName("clientCapability")]
+    public string? ClientCapability { get; set; }
+
+    [JsonPropertyName("serverCapability")]
+    public string? ServerCapability { get; set; }
 
     [JsonPropertyName("documentation")]
     public string? Documentation { get; set; }

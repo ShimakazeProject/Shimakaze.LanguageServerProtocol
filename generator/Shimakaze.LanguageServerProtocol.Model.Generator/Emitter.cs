@@ -1,75 +1,59 @@
-using System.Text.RegularExpressions;
-
 namespace Shimakaze.LanguageServerProtocol.Model.Generator;
 
 /// <summary>
-/// Converts meta model documentation into XML doc comment text.
+/// Turns an LSP meta model into C# source files.
 /// </summary>
-public static partial class Emitter
+public sealed partial class Emitter
 {
-    [GeneratedRegex(@"\{@link\s+([^}#]+?)(?:#([^}]+))?\}")]
-    private static partial Regex LinkRegex();
+    private readonly MetaModel _meta;
+    private readonly string _namespace;
+    private readonly HashSet<string> _typeNames = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, StructureDef> _structures = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, EnumDef> _enumerations = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, TypeAliasDef> _aliases = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, StructureInfo> _flattened = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, UnionInfo> _unions = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, MessageDef> _resultUnionOwners = [with(StringComparer.Ordinal)];
+    private readonly List<UnionInfo> _unionOrder = [];
+    private readonly List<string> _structureOrder = [];
+    private readonly List<string> _enumOrder = [];
+    private readonly List<string> _categories = [];
+    private readonly Dictionary<string, Dictionary<string, TypeRef>> _propertyTypes = [with(StringComparer.Ordinal)];
 
-    [GeneratedRegex("`([^`]+)`")]
-    private static partial Regex CodeRegex();
-
-    /// <summary>
-    /// Converts a documentation string into XML-safe doc text.
-    /// </summary>
-    /// <param name="text">The raw documentation from the meta model.</param>
-    /// <param name="linkResolver">Resolves a <c>{@link}</c> target to a generated type name, or <c>null</c>.</param>
-    /// <returns>The doc text, ready to be embedded in <c>///</c> lines.</returns>
-    public static string ToXmlDoc(string? text, Func<string, string?> linkResolver)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return string.Empty;
-        }
-        string s = text
-            .Replace("&", "&amp;", StringComparison.Ordinal)
-            .Replace("<", "&lt;", StringComparison.Ordinal)
-            .Replace(">", "&gt;", StringComparison.Ordinal);
-        s = LinkRegex().Replace(s, match =>
-        {
-            string target = match.Groups[1].Value.Trim();
-            string? resolved = linkResolver(target);
-            if (match.Groups[2].Success)
-            {
-                return $"<c>{target}.{match.Groups[2].Value}</c>";
-            }
-            return resolved is null ? target : $"<see cref=\"{resolved}\"/>";
-        });
-        s = CodeRegex().Replace(s, "<c>$1</c>");
-        return StripJsdocTags(s);
-    }
+    private const string EmptyObject = "EmptyObject";
 
     /// <summary>
-    /// Removes JSDoc block tags (<c>@since</c>, <c>@deprecated</c>) from the documentation text,
-    /// including their continuation lines, since C# XML doc comments have no equivalent
-    /// (the version/deprecation information is emitted via attributes instead).
+    /// Gets the number of union types produced by the generation.
     /// </summary>
-    private static string StripJsdocTags(string text)
+    public int UnionCount => _unions.Count;
+
+    /// <summary>
+    /// Creates an emitter.
+    /// </summary>
+    /// <param name="meta">The parsed meta model.</param>
+    /// <param name="ns">The namespace used for generated code.</param>
+    internal Emitter(MetaModel meta, string ns)
     {
-        string[] lines = text.Split('\n');
-        var result = new List<string>();
-        for (int i = 0; i < lines.Length; i++)
+        _meta = meta;
+        _namespace = ns;
+        foreach (var s in meta.Structures)
         {
-            string line = lines[i];
-            string trimmed = line.TrimStart();
-            bool hasTag = trimmed.StartsWith("@since", StringComparison.Ordinal)
-                || trimmed.StartsWith("@deprecated", StringComparison.Ordinal)
-                || trimmed.Contains("@since ", StringComparison.Ordinal)
-                || trimmed.Contains("@deprecated ", StringComparison.Ordinal);
-            if (hasTag)
+            _structures[s.Name] = s;
+            _structureOrder.Add(s.Name);
+            if (!s.Name.StartsWith('_'))
             {
-                while (i + 1 < lines.Length && !string.IsNullOrWhiteSpace(lines[i + 1]))
-                {
-                    i++;
-                }
-                continue;
+                _typeNames.Add(s.Name);
             }
-            result.Add(line);
         }
-        return string.Join("\n", result).Trim();
+        foreach (var e in meta.Enumerations)
+        {
+            _enumerations[e.Name] = e;
+            _enumOrder.Add(e.Name);
+            _typeNames.Add(e.Name);
+        }
+        foreach (var a in meta.TypeAliases)
+        {
+            _aliases[a.Name] = a;
+        }
     }
 }
