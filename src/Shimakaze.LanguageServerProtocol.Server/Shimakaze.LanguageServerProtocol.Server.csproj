@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\Shimakaze.JsonRPC.Server\Shimakaze.JsonRPC.Server.csproj" />
     <ProjectReference Include="..\Shimakaze.LanguageServerProtocol.Model\Shimakaze.LanguageServerProtocol.Model.csproj" />

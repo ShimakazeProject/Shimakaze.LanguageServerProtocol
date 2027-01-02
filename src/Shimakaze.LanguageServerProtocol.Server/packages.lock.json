@@ -110,7 +110,7 @@
       "shimakaze.jsonrpc.server": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Model": "[1.0.0, )",
+          "Shimakaze.JsonRPC.Model": "[0.0.1-alpha.1, )",
           "System.Collections.Immutable": "[11.0.1, )",
           "System.Memory": "[4.6.3, )",
           "System.Text.Json": "[11.0.1, )",
@@ -121,7 +121,8 @@
       "shimakaze.languageserverprotocol.model": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Model": "[1.0.0, )",
+          "Shimakaze.JsonRPC.Model": "[0.0.1-alpha.1, )",
+          "Shimakaze.JsonRPC.Server": "[0.0.1-alpha.1, )",
           "System.Collections.Immutable": "[11.0.1, )",
           "System.Memory": "[4.6.3, )",
           "System.Text.Json": "[11.0.1, )",
@@ -189,14 +190,15 @@
       "shimakaze.jsonrpc.server": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Model": "[1.0.0, )",
+          "Shimakaze.JsonRPC.Model": "[0.0.1-alpha.1, )",
           "System.Text.Json": "[11.0.1, )"
         }
       },
       "shimakaze.languageserverprotocol.model": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Model": "[1.0.0, )",
+          "Shimakaze.JsonRPC.Model": "[0.0.1-alpha.1, )",
+          "Shimakaze.JsonRPC.Server": "[0.0.1-alpha.1, )",
           "System.Text.Json": "[11.0.1, )"
         }
       },
@@ -242,13 +244,14 @@
       "shimakaze.jsonrpc.server": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Model": "[1.0.0, )"
+          "Shimakaze.JsonRPC.Model": "[0.0.1-alpha.1, )"
         }
       },
       "shimakaze.languageserverprotocol.model": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Model": "[1.0.0, )"
+          "Shimakaze.JsonRPC.Model": "[0.0.1-alpha.1, )",
+          "Shimakaze.JsonRPC.Server": "[0.0.1-alpha.1, )"
         }
       }
     }
