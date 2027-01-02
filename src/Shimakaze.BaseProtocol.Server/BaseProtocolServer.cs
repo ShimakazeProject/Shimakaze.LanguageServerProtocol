@@ -9,10 +9,10 @@ using Shimakaze.BaseProtocol.Model;
 namespace Shimakaze.BaseProtocol.Server;
 
 /// <summary>
-/// A BaseProtocol server that runs a read loop in <see cref="RunAsync"/> and dispatches
-/// incoming messages to subscribers through <see cref="MessageReceived"/>. Outgoing messages
-/// are queued via <see cref="PostMessage"/> into an unbounded channel and written to the
-/// output pipe by a dedicated writer task, so senders never block.
+/// A BaseProtocol server that runs a read loop in <see cref="RunAsync"/> and dispatches incoming
+/// messages to subscribers through <see cref="MessageReceived"/>. Outgoing messages are queued via
+/// <see cref="PostMessage"/> into an unbounded channel and written to the output pipe by a
+/// dedicated writer task, so senders never block.
 /// </summary>
 public sealed class BaseProtocolServer(PipeReader input, PipeWriter output) : IDisposable
 {
@@ -43,10 +43,10 @@ public sealed class BaseProtocolServer(PipeReader input, PipeWriter output) : ID
     public void PostMessage(BaseProtocolMessage message) => _messages.Writer.TryWrite(message);
 
     /// <summary>
-    /// Runs the server until the peer closes the stream or cancellation is requested.
-    /// The read loop raises <see cref="MessageReceived"/> for each message, while the writer
-    /// task flushes the message queue to the output pipe. Messages queued before the read loop
-    /// ends are drained before the returned task completes.
+    /// Runs the server until the peer closes the stream or cancellation is requested. The read loop
+    /// raises <see cref="MessageReceived"/> for each message, while the writer task flushes the
+    /// message queue to the output pipe. Messages queued before the read loop ends are drained
+    /// before the returned task completes.
     /// </summary>
     /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
     /// <returns>A task that completes when the server stops.</returns>
@@ -108,8 +108,8 @@ public sealed class BaseProtocolServer(PipeReader input, PipeWriter output) : ID
     }
 
     /// <summary>
-    /// Reads the next message from the input pipe, or returns <see langword="null"/> when
-    /// the peer closes the stream cleanly between messages.
+    /// Reads the next message from the input pipe, or returns <see langword="null"/> when the peer
+    /// closes the stream cleanly between messages.
     /// </summary>
     /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
     /// <returns>The next message, or <see langword="null"/> at the end of the stream.</returns>
