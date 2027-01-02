@@ -1,13 +1,34 @@
-﻿using System.Net.Mime;
+using System.Net.Mime;
 
 namespace Shimakaze.BaseProtocol.Model;
 
+/// <summary>
+/// Represents the headers required to frame a base-protocol message.
+/// </summary>
 public class BaseProtocolHeader
 {
+    /// <summary>
+    /// Gets the header values keyed by their case-insensitive names.
+    /// </summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
+
+    /// <summary>
+    /// Gets the number of bytes in the message body.
+    /// </summary>
     public long ContentLength { get; }
+
+    /// <summary>
+    /// Gets the parsed media type of the message body.
+    /// </summary>
     public ContentType ContentType { get; }
 
+    /// <summary>
+    /// Initializes a header model from the supplied header values.
+    /// </summary>
+    /// <param name="headers">The header values, including <c>Content-Length</c> and <c>Content-Type</c>.</param>
+    /// <exception cref="ArgumentException">
+    /// A required header is missing or the content length is invalid.
+    /// </exception>
     public BaseProtocolHeader(IReadOnlyDictionary<string, string> headers)
     {
         if (!headers.TryGetValue("Content-Length", out string? contentLength))
@@ -24,6 +45,17 @@ public class BaseProtocolHeader
         ContentType = new ContentType(contentType);
     }
 
+    /// <summary>
+    /// Parses a CRLF-delimited header block into a header model.
+    /// </summary>
+    /// <param name="headerString">The header block, with one name-value pair per line.</param>
+    /// <returns>The parsed header model.</returns>
+    /// <exception cref="FormatException">
+    /// A header line does not contain a name and value separated by a colon.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// A required header is missing or the content length is invalid.
+    /// </exception>
     public static BaseProtocolHeader Parse(string headerString)
     {
         Dictionary<string, string> headers = [with(StringComparer.OrdinalIgnoreCase)];
