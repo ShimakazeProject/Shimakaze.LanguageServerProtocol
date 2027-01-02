@@ -6,85 +6,56 @@ using Shimakaze.JsonRPC.Model;
 namespace Shimakaze.JsonRPC.Server;
 
 /// <summary>
-/// A handler of a JSON-RPC method. The handler reads the request from
-/// <see cref="JsonRpcContext.Request"/> and sets <see cref="JsonRpcContext.Response"/>
-/// to reply; the returned task completes when the handling is done.
+/// A handler of a JSON-RPC method. The handler reads the request from <see
+/// cref="JsonRpcContext.Request"/> and sets <see cref="JsonRpcContext.Response"/> to reply; the
+/// returned task completes when the handling is done.
 /// </summary>
 /// <param name="context">The context of the method invocation.</param>
 public delegate Task JsonRpcHandler(JsonRpcContext context);
 
 /// <summary>
-/// Dispatches JSON-RPC 2.0 messages to registered method handlers. This type performs no IO
-/// of its own: the caller passes a JSON string or <see cref="JsonElement"/> to
-/// <see cref="DispatchAsync(JsonElement, CancellationToken)"/>
-/// and receives the JSON to send back, or <see langword="null"/> when nothing must be replied
-/// (notifications and batches without responses).
+/// Dispatches JSON-RPC 2.0 messages to registered method handlers. This type performs no IO of its
+/// own: the caller passes a JSON string or <see cref="JsonElement"/> to <see
+/// cref="DispatchAsync(JsonElement, CancellationToken)"/> and receives the JSON to send back, or
+/// <see langword="null"/> when nothing must be replied (notifications and batches without responses).
 /// </summary>
-/// <remarks>
-/// Initializes a new instance of the <see cref="JsonRpcServer"/> class.
-/// </remarks>
-/// <param name="options"></param>
-/// <param name="services">The provider used to resolve services for method parameters, or <see langword="null"/> for none.</param>
-public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvider? services = null) : IJsonRpcServerEndpointRouter, IJsonRpcServer
+/// <remarks>Initializes a new instance of the <see cref="JsonRpcServer"/> class.</remarks>
+public class JsonRpcServer : IJsonRpcServerEndpointRouter, IJsonRpcServer
 {
     private readonly ConcurrentDictionary<string, JsonRpcHandler> _methods = new(StringComparer.Ordinal);
 
     private static readonly JsonElement JsonNull = JsonElement.Parse("null");
 
     /// <summary>
-    /// Gets the provider used to resolve services for method parameters, or
-    /// <see langword="null"/> when no provider is configured.
-    /// </summary>
-    public IServiceProvider? Services { get; } = services;
-    public JsonSerializerOptions JsonOptions { get; } = options;
-
-    /// <summary>
-    /// Gets or sets a function that resolves the cancellation token of an individual request
-    /// before it is dispatched, for example to support cancelling requests by id. The function
-    /// receives the parsed request and the token passed to
-    /// <see cref="DispatchAsync(JsonElement, CancellationToken)"/>, and returns the token to expose
-    /// on the <see cref="JsonRpcContext"/> of the request. When unset, the token passed to
-    /// <see cref="DispatchAsync(JsonElement, CancellationToken)"/> is used for every request.
+    /// Gets or sets a function that resolves the cancellation token of an individual request before
+    /// it is dispatched, for example to support cancelling requests by id. The function receives
+    /// the parsed request and the token passed to <see cref="DispatchAsync(JsonElement,
+    /// CancellationToken)"/>, and returns the token to expose on the <see cref="JsonRpcContext"/>
+    /// of the request. When unset, the token passed to <see cref="DispatchAsync(JsonElement,
+    /// CancellationToken)"/> is used for every request.
     /// </summary>
     public Func<JsonRpcRequest, CancellationToken, CancellationToken>? RequestCancellationTokenResolver { get; set; }
 
-    /// <summary>
-    /// Registers, or replaces, the handler of a method.
-    /// </summary>
-    /// <param name="method">The name of the method to handle.</param>
-    /// <param name="handler">The handler to invoke.</param>
-    public void Register(string method, JsonRpcHandler handler) => _methods[method] = handler;
+    /// <inheritdoc/>
+    public virtual JsonSerializerOptions JsonOptions { get; set; } = new(JsonSerializerDefaults.Web);
 
-    public JsonRpcServer Add(string method, JsonRpcHandler handler)
-    {
-        Register(method, handler);
-        return this;
-    }
+    /// <inheritdoc/>
+    public virtual bool TryAdd(string method, JsonRpcHandler handler) => _methods.TryAdd(method, handler);
 
-    IJsonRpcServerEndpointRouter IJsonRpcServerEndpointRouter.Add(string method, JsonRpcHandler handler) => Add(method, handler);
+    /// <inheritdoc/>
+    public virtual void AddOrUpdate(string method, JsonRpcHandler handler)
+        => _methods.AddOrUpdate(method, handler, (_, _) => handler);
 
-    IJsonRpcServer IJsonRpcServer.Add(string method, JsonRpcHandler handler) => Add(method, handler);
+    /// <inheritdoc/>
+    public virtual bool Remove(string method) => _methods.TryRemove(method, out _);
 
-    /// <summary>
-    /// Removes the handler of a method.
-    /// </summary>
-    /// <param name="method">The name of the method to remove.</param>
-    /// <returns><see langword="true"/> when a handler was removed.</returns>
-    public bool Unregister(string method) => _methods.TryRemove(method, out _);
-
-    /// <summary>
-    /// Dispatches a JSON-RPC message. Requests are answered with a response, notifications are
-    /// only executed, and batches are answered according to the batching rules of the protocol.
-    /// </summary>
-    /// <param name="message">The parsed message.</param>
-    /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
-    /// <returns>The JSON to reply with, or <see langword="null"/> when no reply is required.</returns>
-    public async ValueTask<JsonElement?> DispatchAsync(JsonElement message, CancellationToken cancellationToken = default) => message.ValueKind switch
+    /// <inheritdoc/>
+    public virtual async ValueTask<JsonElement?> DispatchAsync(JsonElement message, CancellationToken cancellationToken = default) => message.ValueKind switch
     {
         JsonValueKind.Object => await DispatchSingleAsync(message, cancellationToken).ConfigureAwait(false),
-        JsonValueKind.Array when message.GetArrayLength() == 0 => this.ErrorResponse(JsonRpcErrorCode.InvalidRequest),
+        JsonValueKind.Array when message.GetArrayLength() == 0 => IJsonRpcServer.ErrorResponse(JsonRpcErrorCode.InvalidRequest),
         JsonValueKind.Array => await DispatchBatchAsync(message, cancellationToken).ConfigureAwait(false),
-        _ => this.ErrorResponse(JsonRpcErrorCode.InvalidRequest)
+        _ => IJsonRpcServer.ErrorResponse(JsonRpcErrorCode.InvalidRequest)
     };
 
     /// <summary>
@@ -93,7 +64,7 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
     private async ValueTask<JsonElement?> DispatchSingleAsync(JsonElement message, CancellationToken cancellationToken)
     {
         var response = await HandleSingleAsync(message, cancellationToken).ConfigureAwait(false);
-        return response is null ? null : this.SerializeResponse(response);
+        return response is null ? null : IJsonRpcServer.SerializeResponse(response);
     }
 
     /// <summary>
@@ -102,18 +73,18 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
     private async ValueTask<JsonRpcResponse?> HandleSingleAsync(JsonElement message, CancellationToken cancellationToken)
     {
         if (message.ValueKind != JsonValueKind.Object)
-            return Failure(JsonRpcId.Null, JsonRpcErrorCode.InvalidRequest);
+            return JsonRpcResponse.Failure(JsonRpcId.Null, JsonRpcError.FromCode(JsonRpcErrorCode.InvalidRequest));
 
         if (message.TryGetProperty("jsonrpc", out var version) &&
             (version.ValueKind != JsonValueKind.String || version.GetString() != JsonRpcProtocol.Version))
         {
-            return Failure(JsonRpcId.Null, JsonRpcErrorCode.InvalidRequest);
+            return JsonRpcResponse.Failure(JsonRpcId.Null, JsonRpcError.FromCode(JsonRpcErrorCode.InvalidRequest));
         }
 
         if (!message.TryGetProperty("method", out var methodElement) ||
             methodElement.ValueKind != JsonValueKind.String)
         {
-            return Failure(JsonRpcId.Null, JsonRpcErrorCode.InvalidRequest);
+            return JsonRpcResponse.Failure(JsonRpcId.Null, JsonRpcError.FromCode(JsonRpcErrorCode.InvalidRequest));
         }
 
         string method = methodElement.GetString()!;
@@ -124,11 +95,11 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
         {
             try
             {
-                id = idElement.Deserialize(JsonOptions.GetTypeInfo<JsonRpcId>());
+                id = idElement.Deserialize(JsonRpcJsonSerializerContext.Default.JsonRpcId);
             }
             catch (JsonException)
             {
-                return Failure(JsonRpcId.Null, JsonRpcErrorCode.InvalidRequest);
+                return JsonRpcResponse.Failure(JsonRpcId.Null, JsonRpcError.FromCode(JsonRpcErrorCode.InvalidRequest));
             }
         }
 
@@ -150,13 +121,13 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
                         break;
                     }
                 default:
-                    return Failure(id ?? JsonRpcId.Null, JsonRpcErrorCode.InvalidRequest);
+                    return JsonRpcResponse.Failure(id ?? JsonRpcId.Null, JsonRpcError.FromCode(JsonRpcErrorCode.InvalidRequest));
             }
         }
 
         if (!_methods.TryGetValue(method, out var handler))
         {
-            return id is null ? null : Failure(id.Value, JsonRpcErrorCode.MethodNotFound);
+            return id is null ? null : JsonRpcResponse.Failure(id.Value, JsonRpcError.FromCode(JsonRpcErrorCode.MethodNotFound));
         }
 
         JsonRpcRequest request = new()
@@ -188,13 +159,13 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
                 Message = exception.Message,
                 Data = exception.ErrorData,
             };
-            return id is null ? null : Failure(id.Value, error);
+            return id is null ? null : JsonRpcResponse.Failure(id.Value, error);
         }
         catch (Exception exception)
         {
             return id is null
                 ? null
-                : Failure(id.Value, JsonRpcErrorCode.InternalError, exception.Message);
+                : JsonRpcResponse.Failure(id.Value, JsonRpcError.FromCode(JsonRpcErrorCode.InternalError, exception.Message));
         }
 
         if (id is null)
@@ -202,7 +173,7 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
 
         var response = context.Response;
         if (response is null)
-            return Failure(id.Value, JsonRpcErrorCode.InternalError);
+            return JsonRpcResponse.Failure(id.Value, JsonRpcError.FromCode(JsonRpcErrorCode.InternalError));
 
         if (response.Error is null && response.Result is null)
             response.Result = JsonNull;
@@ -226,20 +197,8 @@ public sealed class JsonRpcServer(JsonSerializerOptions options, IServiceProvide
         return responses.Count switch
         {
             0 => null,
-            1 => this.SerializeResponse(responses[0]),
-            _ => JsonSerializer.SerializeToElement(responses, JsonOptions.GetTypeInfo<List<JsonRpcResponse>>())
+            1 => IJsonRpcServer.SerializeResponse(responses[0]),
+            _ => JsonSerializer.SerializeToElement(responses, JsonRpcJsonSerializerContext.Default.ListJsonRpcResponse)
         };
     }
-
-    /// <summary>
-    /// Creates a failure response with a predefined error code.
-    /// </summary>
-    internal static JsonRpcResponse Failure(JsonRpcId id, JsonRpcErrorCode code, string? message = null)
-        => JsonRpcResponse.Failure(id, JsonRpcError.FromCode(code, message));
-
-    /// <summary>
-    /// Creates a failure response with the given error object.
-    /// </summary>
-    internal static JsonRpcResponse Failure(JsonRpcId id, JsonRpcError error)
-        => JsonRpcResponse.Failure(id, error);
 }
