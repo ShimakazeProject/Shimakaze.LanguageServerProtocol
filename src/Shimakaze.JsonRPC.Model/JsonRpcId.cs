@@ -5,9 +5,9 @@ using System.Text.Json.Serialization;
 namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
-/// An identifier established by the Client that MUST contain a String, Number, or NULL value if included.
-/// Numbers SHOULD NOT contain fractional parts.
-/// The id with a <c>null</c> value is represented by the default value, <see cref="Null"/>.
+/// An identifier established by the Client that MUST contain a String, Number, or NULL value if
+/// included. Numbers SHOULD NOT contain fractional parts. The id with a <c>null</c> value is
+/// represented by the default value, <see cref="Null"/>.
 /// </summary>
 [JsonUnion(TypeClassifier = typeof(JsonRpcIdJsonTypeClassifier))]
 public readonly union JsonRpcId(long, string)
@@ -48,14 +48,16 @@ public sealed class JsonRpcIdJsonTypeClassifier : JsonTypeClassifierFactory
         });
 }
 
-
 /// <summary>
-/// Compares <see cref="JsonRpcId"/> values by their value, so that requests and
-/// cancellations with the same id are correlated regardless of the case type.
+/// Compares <see cref="JsonRpcId"/> values by their value, so that requests and cancellations with
+/// the same id are correlated regardless of the case type.
 /// </summary>
 public sealed class JsonRpcIdEqualityComparer : IEqualityComparer<JsonRpcId>
 {
-    public static JsonRpcIdEqualityComparer Instance { get; } = new();
+    /// <summary>
+    /// Gets the singleton instance of the equality comparer.
+    /// </summary>
+    public static JsonRpcIdEqualityComparer Instance => field ??= new();
 
     private JsonRpcIdEqualityComparer()
     {

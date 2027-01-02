@@ -4,9 +4,9 @@ using System.Text.Json.Serialization;
 namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
-/// A rpc call is represented by sending a Request object to a Server.
-/// A Request object without an <c>id</c> member is a Notification, and no Response object
-/// needs to be returned to the client for it.
+/// A rpc call is represented by sending a Request object to a Server. A Request object without an
+/// <c>id</c> member is a Notification, and no Response object needs to be returned to the client
+/// for it.
 /// </summary>
 public record class JsonRpcRequest
 {
@@ -18,33 +18,32 @@ public record class JsonRpcRequest
     public string JsonRpc => JsonRpcProtocol.Version;
 
     /// <summary>
-    /// A String containing the name of the method to be invoked. Method names that begin
-    /// with the word <c>rpc</c> followed by a period character are reserved for rpc-internal
-    /// methods and extensions and MUST NOT be used for anything else.
+    /// A String containing the name of the method to be invoked. Method names that begin with the
+    /// word <c>rpc</c> followed by a period character are reserved for rpc-internal methods and
+    /// extensions and MUST NOT be used for anything else.
     /// </summary>
     [JsonPropertyName("method")]
     public string Method { get; set; } = string.Empty;
 
     /// <summary>
-    /// A Structured value that holds the parameter values to be used during the invocation of
-    /// the method. Either by-position through an Array or by-name through an Object.
-    /// This member MAY be omitted.
+    /// A Structured value that holds the parameter values to be used during the invocation of the
+    /// method. Either by-position through an Array or by-name through an Object. This member MAY be omitted.
     /// </summary>
     [JsonPropertyName("params")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public JsonRpcParams? Params { get; set; }
 
     /// <summary>
-    /// An identifier established by the Client that MUST contain a String or Number.
-    /// If it is not included it is assumed to be a notification.
+    /// An identifier established by the Client that MUST contain a String or Number. If it is not
+    /// included it is assumed to be a notification.
     /// </summary>
     [JsonPropertyName("id")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public JsonRpcId? Id { get; set; }
 
     /// <summary>
-    /// Gets a value indicating whether this request is a Notification
-    /// (a Request object without an <c>id</c> member).
+    /// Gets a value indicating whether this request is a Notification (a Request object without an
+    /// <c>id</c> member).
     /// </summary>
     [JsonIgnore]
     public bool IsNotification => Id is null;

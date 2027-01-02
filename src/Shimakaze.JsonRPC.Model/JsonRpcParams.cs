@@ -4,9 +4,9 @@ using System.Text.Json.Serialization;
 namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
-/// A Structured value that holds the parameter values to be used during the invocation of
-/// the method. Either by-position through an Array or by-name through an Object.
-/// The default value represents an omitted <c>params</c> member.
+/// A Structured value that holds the parameter values to be used during the invocation of the
+/// method. Either by-position through an Array or by-name through an Object. The default value
+/// represents an omitted <c>params</c> member.
 /// </summary>
 [JsonUnion(TypeClassifier = typeof(JsonRpcParamsJsonTypeClassifier))]
 public readonly union JsonRpcParams(JsonElement[], Dictionary<string, JsonElement>)

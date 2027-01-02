@@ -4,8 +4,8 @@ using System.Text.Json.Serialization;
 namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
-/// When a rpc call encounters an error, the Response Object MUST contain the error member
-/// with a value that is an Object with the following members.
+/// When a rpc call encounters an error, the Response Object MUST contain the error member with a
+/// value that is an Object with the following members.
 /// </summary>
 public record class JsonRpcError
 {
@@ -16,27 +16,29 @@ public record class JsonRpcError
     public JsonRpcErrorCode Code { get; set; }
 
     /// <summary>
-    /// A String providing a short description of the error.
-    /// The message SHOULD be limited to a concise single sentence.
+    /// A String providing a short description of the error. The message SHOULD be limited to a
+    /// concise single sentence.
     /// </summary>
     [JsonPropertyName("message")]
     public string Message { get; set; } = string.Empty;
 
     /// <summary>
-    /// A Primitive or Structured value that contains additional information about the error.
-    /// This may be omitted. The value of this member is defined by the Server
-    /// (e.g. detailed error information, nested errors etc.).
+    /// A Primitive or Structured value that contains additional information about the error. This
+    /// may be omitted. The value of this member is defined by the Server (e.g. detailed error
+    /// information, nested errors etc.).
     /// </summary>
     [JsonPropertyName("data")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public JsonElement? Data { get; set; }
 
     /// <summary>
-    /// Creates a <see cref="JsonRpcError"/> with a predefined <see cref="JsonRpcErrorCode"/>,
-    /// using the standard message of the protocol when <paramref name="message"/> is <c>null</c>.
+    /// Creates a <see cref="JsonRpcError"/> with a predefined <see cref="JsonRpcErrorCode"/>, using
+    /// the standard message of the protocol when <paramref name="message"/> is <c>null</c>.
     /// </summary>
     /// <param name="code">The error type that occurred.</param>
-    /// <param name="message">A short description of the error, or <c>null</c> to use the standard message.</param>
+    /// <param name="message">
+    /// A short description of the error, or <c>null</c> to use the standard message.
+    /// </param>
     /// <param name="data">Optional additional information about the error.</param>
     /// <returns>The created error object.</returns>
     public static JsonRpcError FromCode(JsonRpcErrorCode code, string? message = null, JsonElement? data = null) => new()
@@ -49,7 +51,9 @@ public record class JsonRpcError
     /// <summary>
     /// Creates a <see cref="JsonRpcError"/> with a server-defined error code.
     /// </summary>
-    /// <param name="code">The implementation-defined server-error code (from -32099 to -32000, or application defined).</param>
+    /// <param name="code">
+    /// The implementation-defined server-error code (from -32099 to -32000, or application defined).
+    /// </param>
     /// <param name="message">A short description of the error.</param>
     /// <param name="data">Optional additional information about the error.</param>
     /// <returns>The created error object.</returns>

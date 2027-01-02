@@ -3,8 +3,7 @@ using System.Text.Json.Serialization;
 namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
-/// Source-generated JSON serialization context for all JSON-RPC types.
-/// Enables AOT-compatible JSON serialization.
+/// Source-generated JSON serialization context for all JSON-RPC types. Enables AOT-compatible JSON serialization.
 /// </summary>
 [JsonSerializable(typeof(JsonRpcId))]
 [JsonSerializable(typeof(JsonRpcParams))]

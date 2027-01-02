@@ -11,8 +11,8 @@ public static class JsonRpcProtocol
     public const string Version = "2.0";
 
     /// <summary>
-    /// The lowest reserved error code. Codes from and including this value
-    /// to <see cref="JsonRpcErrorCode.ServerErrorMax"/> are reserved for pre-defined errors.
+    /// The lowest reserved error code. Codes from and including this value to <see
+    /// cref="JsonRpcErrorCode.ServerErrorMax"/> are reserved for pre-defined errors.
     /// </summary>
     public const int ReservedErrorRangeStart = -32768;
 

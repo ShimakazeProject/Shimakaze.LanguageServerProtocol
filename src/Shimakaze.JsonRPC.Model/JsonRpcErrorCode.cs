@@ -6,7 +6,8 @@ namespace Shimakaze.JsonRPC.Model;
 public enum JsonRpcErrorCode
 {
     /// <summary>
-    /// Invalid JSON was received by the server. An error occurred on the server while parsing the JSON text.
+    /// Invalid JSON was received by the server. An error occurred on the server while parsing the
+    /// JSON text.
     /// </summary>
     ParseError = -32700,
 

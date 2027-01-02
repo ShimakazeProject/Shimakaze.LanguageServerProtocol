@@ -6,8 +6,8 @@ namespace Shimakaze.JsonRPC.Model;
 
 /// <summary>
 /// When a rpc call is made, the Server MUST reply with a Response, except for in the case of
-/// Notifications. Either the <c>result</c> member or <c>error</c> member MUST be included,
-/// but both members MUST NOT be included.
+/// Notifications. Either the <c>result</c> member or <c>error</c> member MUST be included, but both
+/// members MUST NOT be included.
 /// </summary>
 public record class JsonRpcResponse
 {
@@ -27,9 +27,9 @@ public record class JsonRpcResponse
     public JsonElement? Result { get; set; }
 
     /// <summary>
-    /// This member is REQUIRED on error. This member MUST NOT exist if there was no error
-    /// triggered during invocation. The value for this member MUST be an Object as defined in
-    /// section 5.1 of the specification.
+    /// This member is REQUIRED on error. This member MUST NOT exist if there was no error triggered
+    /// during invocation. The value for this member MUST be an Object as defined in section 5.1 of
+    /// the specification.
     /// </summary>
     [JsonPropertyName("error")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -37,8 +37,8 @@ public record class JsonRpcResponse
 
     /// <summary>
     /// This member is REQUIRED. It MUST be the same as the value of the <c>id</c> member in the
-    /// Request Object. If there was an error in detecting the id in the Request object
-    /// (e.g. Parse error / Invalid Request), it MUST be Null.
+    /// Request Object. If there was an error in detecting the id in the Request object (e.g. Parse
+    /// error / Invalid Request), it MUST be Null.
     /// </summary>
     [JsonPropertyName("id")]
     public JsonRpcId Id { get; set; } = JsonRpcId.Null;
