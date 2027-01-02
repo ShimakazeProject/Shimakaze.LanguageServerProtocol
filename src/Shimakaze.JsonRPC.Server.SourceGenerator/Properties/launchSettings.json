@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Shimakaze.JsonRPC.Server.SourceGenerator": {
+      "commandName": "DebugRoslynComponent",
+      "targetProject": "..\\..\\example\\Shimakaze.LSP.Example\\Shimakaze.LSP.Example.csproj"
+    }
+  }
+}

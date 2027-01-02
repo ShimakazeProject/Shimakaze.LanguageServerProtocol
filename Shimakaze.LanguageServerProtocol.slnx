@@ -20,6 +20,7 @@
   <Project Path="src/Shimakaze.BaseProtocol.Server/Shimakaze.BaseProtocol.Server.csproj" />
   <Project Path="src/Shimakaze.JsonRPC.Model/Shimakaze.JsonRPC.Model.csproj" />
   <Project Path="src/Shimakaze.JsonRPC.Server/Shimakaze.JsonRPC.Server.csproj" />
+  <Project Path="src/Shimakaze.JsonRPC.Server.SourceGenerator/Shimakaze.JsonRPC.Server.SourceGenerator.csproj" />
   <Project Path="src/Shimakaze.LanguageServerProtocol.Model/Shimakaze.LanguageServerProtocol.Model.csproj" />
   <Project Path="src/Shimakaze.LanguageServerProtocol.Server/Shimakaze.LanguageServerProtocol.Server.csproj" />
 </Solution>
