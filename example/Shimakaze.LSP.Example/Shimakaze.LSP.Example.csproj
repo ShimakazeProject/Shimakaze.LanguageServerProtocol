@@ -5,11 +5,15 @@
     <PackAsTool>true</PackAsTool>
     <IsPackable>false</IsPackable>
     <IsAotCompatible>false</IsAotCompatible>
+    <InterceptorsNamespaces>$(InterceptorsNamespaces);Shimakaze.JsonRPC.Server.Generated</InterceptorsNamespaces>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Shimakaze.LanguageServerProtocol.Server\Shimakaze.LanguageServerProtocol.Server.csproj" />
     <ProjectReference Include="..\..\src\Shimakaze.BaseProtocol.Server\Shimakaze.BaseProtocol.Server.csproj" />
+    <ProjectReference Include="..\..\src\Shimakaze.JsonRPC.Server.SourceGenerator\Shimakaze.JsonRPC.Server.SourceGenerator.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>
