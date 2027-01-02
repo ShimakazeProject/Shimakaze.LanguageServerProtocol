@@ -25,7 +25,7 @@
       "shimakaze.baseprotocol.server": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.BaseProtocol.Model": "[0.0.1-alpha.1, )",
+          "Shimakaze.BaseProtocol.Model": "[1.0.0, )",
           "System.IO.Pipelines": "[11.0.1, )",
           "System.Threading.Channels": "[11.0.1, )"
         }
@@ -39,23 +39,22 @@
       "shimakaze.jsonrpc.server": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Model": "[0.0.1-alpha.1, )",
+          "Shimakaze.JsonRPC.Model": "[1.0.0, )",
           "System.Text.Json": "[11.0.1, )"
         }
       },
       "shimakaze.languageserverprotocol.model": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Model": "[0.0.1-alpha.1, )",
-          "Shimakaze.JsonRPC.Server": "[0.0.1-alpha.1, )",
+          "Shimakaze.JsonRPC.Model": "[1.0.0, )",
           "System.Text.Json": "[11.0.1, )"
         }
       },
       "shimakaze.languageserverprotocol.server": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Server": "[0.0.1-alpha.1, )",
-          "Shimakaze.LanguageServerProtocol.Model": "[0.0.1-alpha.1, )"
+          "Shimakaze.JsonRPC.Server": "[1.0.0, )",
+          "Shimakaze.LanguageServerProtocol.Model": "[1.0.0, )"
         }
       },
       "System.IO.Pipelines": {
@@ -100,7 +99,7 @@
       "shimakaze.baseprotocol.server": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.BaseProtocol.Model": "[0.0.1-alpha.1, )"
+          "Shimakaze.BaseProtocol.Model": "[1.0.0, )"
         }
       },
       "shimakaze.jsonrpc.model": {
@@ -109,21 +108,20 @@
       "shimakaze.jsonrpc.server": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Model": "[0.0.1-alpha.1, )"
+          "Shimakaze.JsonRPC.Model": "[1.0.0, )"
         }
       },
       "shimakaze.languageserverprotocol.model": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Model": "[0.0.1-alpha.1, )",
-          "Shimakaze.JsonRPC.Server": "[0.0.1-alpha.1, )"
+          "Shimakaze.JsonRPC.Model": "[1.0.0, )"
         }
       },
       "shimakaze.languageserverprotocol.server": {
         "type": "Project",
         "dependencies": {
-          "Shimakaze.JsonRPC.Server": "[0.0.1-alpha.1, )",
-          "Shimakaze.LanguageServerProtocol.Model": "[0.0.1-alpha.1, )"
+          "Shimakaze.JsonRPC.Server": "[1.0.0, )",
+          "Shimakaze.LanguageServerProtocol.Model": "[1.0.0, )"
         }
       }
     }

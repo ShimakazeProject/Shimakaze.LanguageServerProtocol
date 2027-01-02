@@ -12,10 +12,12 @@ on:
       - nuget.config
       - Shimakaze.LanguageServerProtocol.slnx
       - Directory.Build.props
+      - Directory.Build.targets
       - Directory.Packages.props
       - Directory.Polyfill.props
       - 'generator/**/*'
       - 'src/**/*'
+      - 'tests/**/*'
       - LSPVersion
       - dotnet-tools.json
 
@@ -28,10 +30,12 @@ on:
       - nuget.config
       - Shimakaze.LanguageServerProtocol.slnx
       - Directory.Build.props
+      - Directory.Build.targets
       - Directory.Packages.props
       - Directory.Polyfill.props
       - 'generator/**/*'
       - 'src/**/*'
+      - 'tests/**/*'
       - LSPVersion
       - dotnet-tools.json
 
@@ -85,6 +89,9 @@ jobs:
 
       - name: 生成
         run: dotnet build --graph --artifacts-path artifacts --configuration Release --no-restore
+
+      - name: 测试
+        run: dotnet test --artifacts-path artifacts --configuration Release --no-restore --no-build
 
       - name: 打包
         run: dotnet pack --graph --artifacts-path artifacts --configuration Release --no-restore --no-build --include-symbols

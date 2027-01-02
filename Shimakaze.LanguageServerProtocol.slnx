@@ -16,6 +16,12 @@
     <File Path="LICENSE" />
     <File Path="nuget.config" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Shimakaze.BaseProtocol.Server.Tests/Shimakaze.BaseProtocol.Server.Tests.csproj" />
+    <Project Path="tests/Shimakaze.JsonRPC.Server.SourceGenerator.Tests/Shimakaze.JsonRPC.Server.SourceGenerator.Tests.csproj" />
+    <Project Path="tests/Shimakaze.JsonRPC.Server.Tests/Shimakaze.JsonRPC.Server.Tests.csproj" />
+    <Project Path="tests/Shimakaze.LanguageServerProtocol.Server.Tests/Shimakaze.LanguageServerProtocol.Server.Tests.csproj" />
+  </Folder>
   <Project Path="src/Shimakaze.BaseProtocol.Model/Shimakaze.BaseProtocol.Model.csproj" />
   <Project Path="src/Shimakaze.BaseProtocol.Server/Shimakaze.BaseProtocol.Server.csproj" />
   <Project Path="src/Shimakaze.JsonRPC.Model/Shimakaze.JsonRPC.Model.csproj" />
