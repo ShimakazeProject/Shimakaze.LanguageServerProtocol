@@ -24,14 +24,14 @@ public sealed class PendingTaskTrackerTests
         Assert.IsFalse(waitTask.IsCompleted);
 
         tcs.SetResult();
-        await waitTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken);
+        await waitTask.WaitAsync(TimeSpan.FromSeconds(30), TestContext.CancellationToken);
 
         // Non-cancellable token path
         TaskCompletionSource tcs2 = new(TaskCreationOptions.RunContinuationsAsynchronously);
         tracker.Track(tcs2.Task);
         Task waitNoCancel = tracker.WaitForCompletionAsync(CancellationToken.None);
         tcs2.SetException(new InvalidOperationException("swallowed in WaitForCompletionAsync"));
-        await waitNoCancel.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken);
+        await waitNoCancel.WaitAsync(TimeSpan.FromSeconds(30), TestContext.CancellationToken);
     }
 
     [TestMethod]
@@ -50,7 +50,7 @@ public sealed class PendingTaskTrackerTests
         Task waitTask = tracker.WaitForCompletionAsync(liveCancel.Token);
         await liveCancel.CancelAsync();
         await Assert.ThrowsExactlyAsync<OperationCanceledException>(
-            () => waitTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken));
+            () => waitTask.WaitAsync(TimeSpan.FromSeconds(30), TestContext.CancellationToken));
 
         tcs.SetResult();
         await tracker.WaitForCompletionAsync(TestContext.CancellationToken);

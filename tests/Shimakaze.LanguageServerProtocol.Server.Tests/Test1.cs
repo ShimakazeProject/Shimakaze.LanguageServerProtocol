@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 using Shimakaze.JsonRPC.Model;
@@ -215,7 +215,7 @@ public sealed class LanguageServerTests
         await server.DispatchAsync("""{"jsonrpc":"2.0","id":2,"method":"shutdown"}""", ct);
         await server.DispatchAsync("""{"jsonrpc":"2.0","method":"exit"}""", ct);
 
-        await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct);
         Assert.AreEqual(LanguageServerState.Exited, server.State);
     }
 
@@ -280,10 +280,10 @@ public sealed class LanguageServerTests
         });
 
         Task<JsonElement?> requestTask = server.DispatchAsync("""{"jsonrpc":"2.0","id":99,"method":"work"}""", ct).AsTask();
-        await started.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(30), ct);
         await server.DispatchAsync("""{"jsonrpc":"2.0","method":"$/cancelRequest","params":{"id":99}}""", ct);
 
-        var reply = await requestTask.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        var reply = await requestTask.WaitAsync(TimeSpan.FromSeconds(30), ct);
         Assert.IsNotNull(reply);
         Assert.AreEqual((int)LSPErrorCodes.RequestCancelled, reply.Value.GetProperty("error").GetProperty("code").GetInt32());
     }

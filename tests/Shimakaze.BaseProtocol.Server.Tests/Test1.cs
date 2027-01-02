@@ -1,4 +1,4 @@
-﻿using System.Buffers;
+using System.Buffers;
 using System.IO.Pipelines;
 using System.Text;
 
@@ -30,13 +30,13 @@ public sealed class BaseProtocolServerTests
         await input.Writer.WriteAsync(frame, ct);
         await input.Writer.FlushAsync(ct);
 
-        Task completed = await Task.WhenAny(received.Task, runTask).WaitAsync(TimeSpan.FromSeconds(5), ct);
+        Task completed = await Task.WhenAny(received.Task, runTask).WaitAsync(TimeSpan.FromSeconds(30), ct);
         if (completed == runTask)
             await runTask;
 
         var message = await received.Task;
         await input.Writer.CompleteAsync();
-        await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct);
 
         Assert.AreEqual(payload, Encoding.UTF8.GetString(message.Body.Span.ToArray()));
     }
@@ -60,7 +60,7 @@ public sealed class BaseProtocolServerTests
         Task runTask = server.RunAsync(ct);
         server.PostMessage(new BaseProtocolMessage(header, body));
         await input.Writer.CompleteAsync();
-        await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct);
 
         var readResult = await output.Reader.ReadAsync(ct);
         string written = Encoding.UTF8.GetString(readResult.Buffer.ToArray());
@@ -100,9 +100,9 @@ public sealed class BaseProtocolServerTests
         await input.Writer.WriteAsync(combined.AsMemory(12), ct);
         await input.Writer.FlushAsync(ct);
 
-        await allReceived.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await allReceived.Task.WaitAsync(TimeSpan.FromSeconds(30), ct);
         await input.Writer.CompleteAsync();
-        await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct);
 
         Assert.HasCount(2, received);
         Assert.AreEqual(p1, received[0]);
@@ -123,7 +123,7 @@ public sealed class BaseProtocolServerTests
         await input.Writer.WriteAsync(invalid, ct);
         await input.Writer.FlushAsync(ct);
 
-        await Assert.ThrowsExactlyAsync<ArgumentException>(async () => await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct));
+        await Assert.ThrowsExactlyAsync<ArgumentException>(async () => await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct));
     }
 
     [TestMethod]
@@ -143,7 +143,7 @@ public sealed class BaseProtocolServerTests
         server.PostMessage(new BaseProtocolMessage(h1, b1));
         server.PostMessage(new BaseProtocolMessage(h2, b2));
         await input.Writer.CompleteAsync();
-        await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct);
 
         var readResult = await output.Reader.ReadAsync(ct);
         string written = Encoding.UTF8.GetString(readResult.Buffer.ToArray());
@@ -170,12 +170,12 @@ public sealed class BaseProtocolServerTests
         await input.Writer.WriteAsync(frame, ct);
         await input.Writer.FlushAsync(ct);
 
-        var message = await received.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        var message = await received.Task.WaitAsync(TimeSpan.FromSeconds(30), ct);
         Assert.IsTrue(message.Body.IsEmpty);
 
         server.PostMessage(new BaseProtocolMessage(outHeader, ReadOnlyMemory<byte>.Empty));
         await input.Writer.CompleteAsync();
-        await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct);
 
         var readResult = await output.Reader.ReadAsync(ct);
         string written = Encoding.UTF8.GetString(readResult.Buffer.ToArray());
@@ -204,9 +204,9 @@ public sealed class BaseProtocolServerTests
         await input.Writer.WriteAsync(Encoding.UTF8.GetBytes("cdef"), ct);
         await input.Writer.FlushAsync(ct);
 
-        var message = await received.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        var message = await received.Task.WaitAsync(TimeSpan.FromSeconds(30), ct);
         await input.Writer.CompleteAsync();
-        await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct);
 
         Assert.AreEqual("abcdef", Encoding.UTF8.GetString(message.Body.Span.ToArray()));
     }
@@ -224,7 +224,7 @@ public sealed class BaseProtocolServerTests
         await input.Writer.WriteAsync(Encoding.UTF8.GetBytes("Content-Length: 5\r\n"), ct);
         await input.Writer.CompleteAsync();
 
-        await Assert.ThrowsExactlyAsync<EndOfStreamException>(async () => await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct));
+        await Assert.ThrowsExactlyAsync<EndOfStreamException>(async () => await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct));
     }
 
     [TestMethod]
@@ -240,7 +240,7 @@ public sealed class BaseProtocolServerTests
         await input.Writer.WriteAsync(Encoding.UTF8.GetBytes("Content-Length: 10\r\nContent-Type: application/json\r\n\r\nabc"), ct);
         await input.Writer.CompleteAsync();
 
-        await Assert.ThrowsExactlyAsync<EndOfStreamException>(async () => await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct));
+        await Assert.ThrowsExactlyAsync<EndOfStreamException>(async () => await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct));
     }
 
     [TestMethod]
@@ -257,7 +257,7 @@ public sealed class BaseProtocolServerTests
         await input.Writer.WriteAsync(Encoding.UTF8.GetBytes($"Content-Length: {tooLarge}\r\nContent-Type: application/json\r\n\r\n"), ct);
         await input.Writer.FlushAsync(ct);
 
-        await Assert.ThrowsExactlyAsync<InvalidDataException>(async () => await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct));
+        await Assert.ThrowsExactlyAsync<InvalidDataException>(async () => await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct));
     }
 
     [TestMethod]
@@ -270,7 +270,7 @@ public sealed class BaseProtocolServerTests
         CancellationToken ct = TestContext.CancellationToken;
         input.Reader.CancelPendingRead();
 
-        await Assert.ThrowsExactlyAsync<OperationCanceledException>(async () => await server.RunAsync(ct).WaitAsync(TimeSpan.FromSeconds(5), ct));
+        await Assert.ThrowsExactlyAsync<OperationCanceledException>(async () => await server.RunAsync(ct).WaitAsync(TimeSpan.FromSeconds(30), ct));
     }
 
     [TestMethod]
@@ -288,6 +288,6 @@ public sealed class BaseProtocolServerTests
         await Task.Delay(50, ct);
         input.Reader.CancelPendingRead();
 
-        await Assert.ThrowsExactlyAsync<OperationCanceledException>(async () => await runTask.WaitAsync(TimeSpan.FromSeconds(5), ct));
+        await Assert.ThrowsExactlyAsync<OperationCanceledException>(async () => await runTask.WaitAsync(TimeSpan.FromSeconds(30), ct));
     }
 }

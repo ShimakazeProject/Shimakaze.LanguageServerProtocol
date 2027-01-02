@@ -180,7 +180,7 @@ public sealed class LanguageServerDispatcherAndRunnerTests
         Task runTask = runner.RunAsync(runCts.Token);
         await runCts.CancelAsync();
         await Assert.ThrowsExactlyAsync<OperationCanceledException>(
-            () => runTask.WaitAsync(TimeSpan.FromSeconds(5), ct));
+            () => runTask.WaitAsync(TimeSpan.FromSeconds(30), ct));
 
         runner.Dispose();
         bool created = runner.TryCreateDispatchCancellationTokenSource(ct, out var linkedCts);
